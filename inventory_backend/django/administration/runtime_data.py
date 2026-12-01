@@ -1,0 +1,317 @@
+import hashlib
+import os
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from struct import pack
+from urllib.parse import quote_plus
+
+import pandas as pd
+import requests
+from azure.identity import AzureCliCredential, DefaultAzureCredential
+from django.core.cache import cache
+from sqlalchemy import create_engine, event
+
+
+FABRIC_SQL_SERVER = os.environ["FABRIC_SQL_SERVER"]
+FABRIC_DATABASE = os.environ["FABRIC_DATABASE"]
+FABRIC_TABLE = os.environ["FABRIC_TABLE"]
+FABRIC_SQL_QUERY = f"""
+SELECT
+    sg_instituicao,
+    nm_instituicao,
+    nm_instituicao_completo,
+    COUNT(*) AS qt_bolsistas
+FROM {FABRIC_TABLE}
+WHERE nm_instituicao IS NOT NULL
+GROUP BY sg_instituicao, nm_instituicao, nm_instituicao_completo
+ORDER BY qt_bolsistas DESC
+"""
+FABRIC_PROJECTS_QUERY = f"""
+SELECT
+    cd_projeto,
+    nm_projeto,
+    sg_instituicao,
+    nm_instituicao,
+    nm_instituicao_completo,
+    COUNT(*) AS qt_bolsistas
+FROM {FABRIC_TABLE}
+WHERE cd_projeto IS NOT NULL AND nm_instituicao IS NOT NULL
+GROUP BY cd_projeto, nm_projeto, sg_instituicao, nm_instituicao, nm_instituicao_completo
+ORDER BY cd_projeto, qt_bolsistas DESC
+"""
+SQL_COPT_SS_ACCESS_TOKEN = 1256
+SQL_SCOPE = os.environ.get("FABRIC_SQL_SCOPE", "https://database.windows.net/.default")
+CACHE_KEY = "bolsistas-runtime-map-data"
+CACHE_TIMEOUT_SECONDS = 300
+GEOCODE_CACHE_TIMEOUT_SECONDS = 30 * 24 * 60 * 60
+
+
+def build_connection_string():
+    return (
+        "Driver={ODBC Driver 17 for SQL Server};"
+        f"Server={FABRIC_SQL_SERVER},1433;"
+        f"Database={FABRIC_DATABASE};"
+        "Encrypt=yes;"
+        "TrustServerCertificate=no;"
+    )
+
+
+def get_credential():
+    if os.environ.get("AZURE_CLIENT_ID"):
+        return DefaultAzureCredential()
+    return AzureCliCredential()
+
+
+def fetch_institutions():
+    connection_string = build_connection_string()
+    engine = create_engine(
+        "mssql+pyodbc:///?odbc_connect=" + quote_plus(connection_string),
+        connect_args={"timeout": 30},
+    )
+    credential = get_credential()
+
+    @event.listens_for(engine, "do_connect")
+    def provide_access_token(dialect, conn_rec, cargs, cparams):
+        token = credential.get_token(SQL_SCOPE).token.encode("utf-16-le")
+        cparams["attrs_before"] = {
+            SQL_COPT_SS_ACCESS_TOKEN: pack("<I", len(token)) + token
+        }
+
+    with engine.connect() as conn:
+        return pd.read_sql(FABRIC_SQL_QUERY, conn)
+
+
+def fetch_projects():
+    connection_string = build_connection_string()
+    engine = create_engine(
+        "mssql+pyodbc:///?odbc_connect=" + quote_plus(connection_string),
+        connect_args={"timeout": 30},
+    )
+    credential = get_credential()
+
+    @event.listens_for(engine, "do_connect")
+    def provide_access_token(dialect, conn_rec, cargs, cparams):
+        token = credential.get_token(SQL_SCOPE).token.encode("utf-16-le")
+        cparams["attrs_before"] = {
+            SQL_COPT_SS_ACCESS_TOKEN: pack("<I", len(token)) + token
+        }
+
+    with engine.connect() as conn:
+        return pd.read_sql(FABRIC_PROJECTS_QUERY, conn)
+
+
+def text_value(value):
+    if value is None or pd.isna(value):
+        return ""
+    return str(value).strip()
+
+
+def geocode_institution(row):
+    institution_name = text_value(row.get("nm_instituicao"))
+    if not institution_name:
+        institution_name = text_value(row.get("nm_instituicao_completo"))
+    if not institution_name:
+        return None
+
+    complete_name = text_value(row.get("nm_instituicao_completo"))
+    city = ""
+    if complete_name:
+        parts = [part.strip() for part in complete_name.split("-")]
+        if len(parts) > 1:
+            city = parts[-1]
+
+    institution_key = hashlib.sha256(institution_name.lower().encode("utf-8")).hexdigest()
+    cache_key = "institution-geocode:" + institution_key
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
+
+    query = f"{institution_name}, {city}, Brasil" if city else f"{institution_name}, Brasil"
+
+    try:
+        response = requests.get(
+            "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates",
+            params={
+                "SingleLine": query,
+                "f": "json",
+                "outFields": "Match_addr,City,Country",
+                "maxLocations": 1,
+            },
+            timeout=15,
+        )
+        response.raise_for_status()
+        candidates = response.json().get("candidates", [])
+    except (requests.RequestException, ValueError):
+        return None
+
+    if not candidates:
+        return None
+
+    location = candidates[0].get("location", {})
+    if "x" not in location or "y" not in location:
+        return None
+
+    coordinates = {
+        "latitude": float(location["y"]),
+        "longitude": float(location["x"]),
+    }
+    cache.set(cache_key, coordinates, GEOCODE_CACHE_TIMEOUT_SECONDS)
+    return coordinates
+
+
+def tag_color(seed):
+    digest = hashlib.sha256(seed.encode("utf-8")).digest()
+    hue_offset = digest[0] % 360
+    r = 90 + (digest[1] % 166)
+    g = 90 + (digest[2] % 166)
+    b = 90 + (digest[3] % 166)
+    if hue_offset < 0:
+        return "#168aad"
+    return "#{:02x}{:02x}{:02x}".format(r, g, b)
+
+
+def build_runtime_payload():
+    cached = cache.get(CACHE_KEY)
+    if cached is not None:
+        return cached
+
+    institutions = fetch_institutions()
+    projects = fetch_projects()
+    institution_menu_group_id = 1000001
+    institution_menu_id = 1000002
+    project_menu_group_id = 1000003
+    project_menu_id = 1000004
+
+    locations = []
+    tags = []
+
+    institution_rows = institutions.to_dict("records")
+    geocoded_rows = {}
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        futures = {
+            executor.submit(geocode_institution, row): index
+            for index, row in enumerate(institution_rows)
+        }
+        for future in as_completed(futures):
+            index = futures[future]
+            geocoded_rows[index] = future.result()
+
+    for index, row in enumerate(institution_rows):
+        coordinates = geocoded_rows[index]
+        if coordinates is None:
+            continue
+
+        location_id = 2000000 + index
+        tag_id = 3000000 + index
+        institution_name = text_value(row.get("nm_instituicao_completo"))
+        if not institution_name:
+            institution_name = text_value(row.get("nm_instituicao"))
+        abbreviation = text_value(row.get("sg_instituicao"))
+        student_count = int(row["qt_bolsistas"] or 0)
+
+        locations.append({
+            "id": location_id,
+            "name": institution_name,
+            "latitude": coordinates["latitude"],
+            "longitude": coordinates["longitude"],
+            "description": f"{student_count} bolsista{'s' if student_count != 1 else ''}",
+            "active": True,
+            "overlayed_popup_content": "",
+        })
+        tags.append({
+            "id": tag_id,
+            "name": institution_name,
+            "description": f"Instituição: {institution_name}<br>Sigla: {abbreviation}<br>Bolsistas: {student_count}",
+            "color": tag_color("institution:" + institution_name),
+            "active": True,
+            "parent_menu": institution_menu_id,
+            "related_locations": [location_id],
+            "sidebar_content": "",
+            "overlayed_popup_content": "",
+        })
+
+    institution_location_ids = {}
+    for location in locations:
+        institution_location_ids[location["name"]] = location["id"]
+
+    project_rows = {}
+    for row in projects.to_dict("records"):
+        project_code = text_value(row.get("cd_projeto"))
+        project_name = text_value(row.get("nm_projeto"))
+        project_key = f"{project_code}|{project_name}" if project_code and project_name else (project_code or project_name)
+        if not project_key:
+            continue
+        if project_key not in project_rows:
+            project_rows[project_key] = {
+                "code": project_code,
+                "name": project_name,
+                "student_count": 0,
+                "institutions": {},
+            }
+        institution_name = text_value(row.get("nm_instituicao_completo"))
+        if not institution_name:
+            institution_name = text_value(row.get("nm_instituicao"))
+        student_count = int(row.get("qt_bolsistas") or 0)
+        project_rows[project_key]["student_count"] += student_count
+        project_rows[project_key]["institutions"][institution_name] = student_count
+
+    menus = [{
+        "id": institution_menu_id,
+        "name": "Instituições",
+        "group": institution_menu_group_id,
+        "hierarchy_level": 0,
+        "active": True,
+    }]
+
+    menus.append({
+        "id": project_menu_id,
+        "name": "Projetos",
+        "group": project_menu_group_id,
+        "hierarchy_level": 0,
+        "active": True,
+    })
+
+    next_project_tag_id = 3100000
+    for project_key in sorted(project_rows):
+        project = project_rows[project_key]
+        project_name = project["name"] or project["code"]
+        project_label = project_name
+        if project["code"] and project["code"] not in project_name:
+            project_label = f"{project['code']} - {project_name}"
+
+        related_locations = []
+        for institution_name in project["institutions"]:
+            location_id = institution_location_ids.get(institution_name)
+            if location_id is not None:
+                related_locations.append(location_id)
+
+        tags.append({
+            "id": next_project_tag_id,
+            "name": project_label,
+            "description": f"Projeto: {project_label}<br>Bolsistas: {project['student_count']}",
+            "color": tag_color("project:" + project_key),
+            "active": True,
+            "parent_menu": project_menu_id,
+            "related_locations": list(dict.fromkeys(related_locations)),
+            "sidebar_content": "",
+            "overlayed_popup_content": "",
+        })
+        next_project_tag_id += 1
+
+    payload = {
+        "menugroups": [{
+            "id": institution_menu_group_id,
+            "name": "Bolsistas por Instituição",
+            "simultaneous_context": False,
+        }, {
+            "id": project_menu_group_id,
+            "name": "Bolsistas por Projeto",
+            "simultaneous_context": False,
+        }],
+        "menus": menus,
+        "locations": locations,
+        "tags": tags,
+        "tagRelationships": [],
+    }
+
+    cache.set(CACHE_KEY, payload, CACHE_TIMEOUT_SECONDS)
+    return payload

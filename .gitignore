@@ -8,7 +8,6 @@ map-frontend/package-lock.json
 map-frontend/.angular
 docker-up.sh
 up*
-run*
 restart*
 inventory_backend/django/staticfiles/admin/css/base.css
 up.bat

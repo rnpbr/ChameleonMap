@@ -482,7 +482,7 @@ export class MapComponent implements OnInit {
 
       case 'd':
         tiles = L.tileLayer(
-          'https://cartodb-basemaps-{s}.global.ssl.fastly.net/light_all/{z}/{x}/{y}.png',
+          'https://cartodb-basemaps-{s}.global.ssl.fastly.net/light_all/{z}/{x}/{y}.png?key=cb1_275t_1_b89e094ebbcef9c3625a07af',
           {
             maxZoom: 18,
             minZoom: 3,

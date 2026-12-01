@@ -40,3 +40,9 @@ AVAILABLE_IMPORTS=''
 
 ## InfraDPDI settings
 INFRADPDI_TOKEN=''
+
+# Fabric runtime data
+FABRIC_SQL_SERVER=
+FABRIC_DATABASE=
+FABRIC_TABLE=
+FABRIC_SQL_SCOPE=https://database.windows.net/.default

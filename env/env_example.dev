@@ -48,3 +48,9 @@ INFRADPDI_TOKEN=''
 # Atlas Importer Settings
 GATEWAY_BASE_URL=''
 GATEWAY_AUTH_KEY=''
+
+# Fabric runtime data
+FABRIC_SQL_SERVER=
+FABRIC_DATABASE=
+FABRIC_TABLE=
+FABRIC_SQL_SCOPE=https://database.windows.net/.default

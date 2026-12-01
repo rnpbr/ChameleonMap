@@ -5,7 +5,7 @@ services:
   backend:
     volumes:
       - ./inventory_backend/django:/home/dpdadm/web/
-      - ${USERPROFILE}/.azure:/azure/.azure:ro
+      - ${USERPROFILE}/.azure:/azure/.azure
     environment:
       - AZURE_CONFIG_DIR=/azure/.azure
     build: 
