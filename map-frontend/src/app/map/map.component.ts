@@ -877,9 +877,7 @@ export class MapComponent implements OnInit {
       const tagTitle = isLocationTag
         ? opp_btn
         : `<h3 class="popup-subtitle">${tag.name} ${opp_btn}</h3>`;
-      const tagDescription = isLocationTag
-        ? tag.description.replace(`Instituição: ${location.name}<br>`, '')
-        : tag.description;
+      const tagDescription = tag.description;
       const tagContent = isLocationTag
         ? `<div style="margin:8px 0;padding:10px 12px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;">
             <div style="margin-bottom:4px;color:#475569;font-size:12px;font-weight:600;">Informações da instituição</div>

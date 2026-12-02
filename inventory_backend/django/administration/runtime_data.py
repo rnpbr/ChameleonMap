@@ -124,16 +124,19 @@ def normalized_text(value):
 
 
 def project_label_for_name(project_name):
+    project_name = re.sub(r"\s+", " ", text_value(project_name))
     parts = [
         part.strip()
-        for part in re.split(r"\s+-\s+", project_name.strip())
+        for part in re.split(r"\s+-\s+", project_name)
         if part.strip()
     ]
     if not parts:
         return project_name
     if normalized_text(parts[-1]) == "comites tecnicos" and len(parts) > 1:
-        return " - ".join(parts[-2:])
-    return parts[-1]
+        label = " - ".join(parts[-2:])
+    else:
+        label = parts[-1]
+    return re.sub(r"\s+", " ", label).strip()
 
 
 def geocode_institution(row):
@@ -262,6 +265,9 @@ def build_runtime_payload():
             institution_name = text_value(row.get("nm_instituicao"))
         abbreviation = text_value(row.get("sg_instituicao"))
         city = institution_city(row)
+        menu_name = abbreviation or institution_name
+        if city:
+            menu_name = f"{menu_name} - {city}" if menu_name else city
         student_count = int(row["qt_bolsistas"] or 0)
         institution_details = [f"Instituição: {institution_name}"]
         if abbreviation:
@@ -271,7 +277,8 @@ def build_runtime_payload():
 
         locations.append({
             "id": location_id,
-            "name": institution_name,
+            "name": menu_name,
+            "institution_full_name": institution_name,
             "latitude": coordinates["latitude"],
             "longitude": coordinates["longitude"],
             "description": (
@@ -287,7 +294,8 @@ def build_runtime_payload():
         })
         tags.append({
             "id": tag_id,
-            "name": institution_name,
+            "name": menu_name,
+            "institution_full_name": institution_name,
             "description": "<br>".join(institution_details),
             "color": tag_color("institution:" + institution_name),
             "active": True,
@@ -299,7 +307,7 @@ def build_runtime_payload():
 
     institution_location_ids = {}
     for location in locations:
-        institution_location_ids[location["name"]] = location["id"]
+        institution_location_ids[location["institution_full_name"]] = location["id"]
 
     project_rows = {}
     for row in projects.to_dict("records"):
@@ -334,7 +342,8 @@ def build_runtime_payload():
         for project_key in sorted(project_rows):
             project = project_rows[project_key]
             institution_counts = project["institutions"]
-            current_count = institution_counts.get(location["name"])
+            institution_full_name = location.get("institution_full_name") or location["name"]
+            current_count = institution_counts.get(institution_full_name)
             if current_count is None:
                 continue
 
@@ -344,7 +353,7 @@ def build_runtime_payload():
                     continue
                 student_label = "bolsista" if student_count == 1 else "bolsistas"
                 row_background = (
-                    "background:#eff6ff;" if institution_name == location["name"] else ""
+                    "background:#eff6ff;" if institution_name == institution_full_name else ""
                 )
                 institution_rows.append(
                     f'<tr style="border-top:1px solid #e2e8f0;{row_background}">'
@@ -355,9 +364,13 @@ def build_runtime_payload():
                 )
 
             current_label = "bolsista" if current_count == 1 else "bolsistas"
-            project_card_label = project_labels[project_key]
+            project_card_label = re.sub(
+                r"\s+", " ", project_labels[project_key]
+            ).strip()
             if normalized_text(project_card_label).endswith(" - comites tecnicos"):
-                project_card_label = project_card_label.replace(" - ", " ", 1)
+                project_card_label = re.sub(
+                    r"\s+-\s+", " ", project_card_label, count=1
+                ).strip()
             institution_project_rows.append(
                 '<tr style="border-top:1px solid #e2e8f0">'
                 '<td style="padding:6px 8px 6px 0;vertical-align:top;text-align:left;'
@@ -370,9 +383,15 @@ def build_runtime_payload():
                 'border-radius:6px;overflow:hidden">'
                 '<summary style="cursor:pointer;display:flex;align-items:center;'
                 'justify-content:space-between;gap:12px;padding:10px 12px;'
-                'background:#f1f5f9;color:#1e293b">'
-                f'<span style="font-weight:600;overflow-wrap:anywhere">'
-                f"{escape(project_card_label)}</span>"
+                'background:#f1f5f9;color:#1e293b;text-align:left">'
+                '<span style="display:flex;align-items:flex-start;gap:8px;'
+                'flex:1 1 auto;min-width:0;text-align:left;letter-spacing:0;'
+                'word-spacing:normal"><span aria-hidden="true" '
+                'style="flex-shrink:0;color:#64748b;font-size:12px">&#9656;</span>'
+                f'<span style="display:block;flex:1 1 auto;text-align:left;'
+                f'font-weight:600;letter-spacing:0;word-spacing:normal;'
+                f'overflow-wrap:anywhere">'
+                f"{escape(project_card_label)}</span></span>"
                 f'<span style="flex-shrink:0;padding:4px 8px;border-radius:12px;'
                 f'background:#dbeafe;color:#1e40af;font-size:11px;text-align:center;'
                 f'line-height:1.25"><span style="display:block">'
