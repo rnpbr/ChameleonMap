@@ -323,35 +323,78 @@ def build_runtime_payload():
         project_rows[project_key]["institutions"][institution_name] = student_count
 
     project_labels = {}
-    project_counts_by_institution = {}
     for project_key, project in project_rows.items():
         project_name = project["name"] or project["code"]
         project_label = project_label_for_name(project_name)
         project_labels[project_key] = project_label
-        for institution_name, student_count in project["institutions"].items():
-            project_counts_by_institution.setdefault(institution_name, []).append(
-                (project_label, student_count)
-            )
 
     for location in locations:
-        project_counts = project_counts_by_institution.get(location["name"], [])
-        if project_counts:
-            project_table_rows = []
-            for project_name, student_count in sorted(project_counts):
+        project_cards = []
+        institution_project_rows = []
+        for project_key in sorted(project_rows):
+            project = project_rows[project_key]
+            institution_counts = project["institutions"]
+            current_count = institution_counts.get(location["name"])
+            if current_count is None:
+                continue
+
+            institution_rows = []
+            for institution_name, student_count in sorted(institution_counts.items()):
+                if not institution_name:
+                    continue
                 student_label = "bolsista" if student_count == 1 else "bolsistas"
-                project_table_rows.append(
-                    '<tr style="border-top:1px solid #e2e8f0">'
-                    f'<td style="padding:6px 8px 6px 0;vertical-align:top;text-align:left;'
-                    f'overflow-wrap:anywhere">'
-                    f"{escape(project_name)}</td>"
+                row_background = (
+                    "background:#eff6ff;" if institution_name == location["name"] else ""
+                )
+                institution_rows.append(
+                    f'<tr style="border-top:1px solid #e2e8f0;{row_background}">'
+                    '<td style="padding:6px 8px 6px 0;vertical-align:top;text-align:left;'
+                    f'overflow-wrap:anywhere">{escape(institution_name)}</td>'
                     f'<td style="padding:6px 0;text-align:right;white-space:nowrap;'
                     f'font-weight:600">{student_count} {student_label}</td></tr>'
                 )
-            location["description"] += (
+
+            current_label = "bolsista" if current_count == 1 else "bolsistas"
+            project_card_label = project_labels[project_key]
+            if normalized_text(project_card_label).endswith(" - comites tecnicos"):
+                project_card_label = project_card_label.replace(" - ", " ", 1)
+            institution_project_rows.append(
+                '<tr style="border-top:1px solid #e2e8f0">'
+                '<td style="padding:6px 8px 6px 0;vertical-align:top;text-align:left;'
+                f'overflow-wrap:anywhere">{escape(project_card_label)}</td>'
+                f'<td style="padding:6px 0;text-align:right;white-space:nowrap;'
+                f'font-weight:600">{current_count} {current_label}</td></tr>'
+            )
+            project_cards.append(
                 '<details style="margin:8px 0 12px;border:1px solid #cbd5e1;'
                 'border-radius:6px;overflow:hidden">'
-                '<summary style="cursor:pointer;padding:9px 10px;background:#f1f5f9;'
-                'font-weight:600;color:#1e293b">Bolsistas por projeto</summary>'
+                '<summary style="cursor:pointer;display:flex;align-items:center;'
+                'justify-content:space-between;gap:12px;padding:10px 12px;'
+                'background:#f1f5f9;color:#1e293b">'
+                f'<span style="font-weight:600;overflow-wrap:anywhere">'
+                f"{escape(project_card_label)}</span>"
+                f'<span style="flex-shrink:0;padding:4px 8px;border-radius:12px;'
+                f'background:#dbeafe;color:#1e40af;font-size:11px;text-align:center;'
+                f'line-height:1.25"><span style="display:block">'
+                f'{current_count} {current_label}</span>'
+                '<span style="display:block">nesta instituição</span></span></summary>'
+                '<div style="max-height:220px;overflow:auto;padding:0 10px 16px">'
+                '<table style="width:100%;table-layout:fixed;border-collapse:collapse;'
+                'font-size:12px;line-height:1.4">'
+                '<thead><tr style="color:#64748b">'
+                '<th style="width:68%;padding:7px 8px 7px 0;text-align:left">Instituição</th>'
+                '<th style="width:32%;padding:7px 0;text-align:right">Bolsistas</th>'
+                '</tr></thead><tbody>'
+                + "".join(institution_rows)
+                + "</tbody></table></div></details>"
+            )
+
+        if institution_project_rows:
+            location["description"] += (
+                '<details style="margin:8px 0 12px;border:1px solid #fed7aa;'
+                'border-radius:6px;overflow:hidden">'
+                '<summary style="cursor:pointer;padding:9px 10px;background:#fff7ed;'
+                'color:#9a3412;font-weight:600">Projetos e bolsistas da instituição</summary>'
                 '<div style="max-height:220px;overflow:auto;padding:0 10px 16px">'
                 '<table style="width:100%;table-layout:fixed;border-collapse:collapse;'
                 'font-size:12px;line-height:1.4">'
@@ -359,9 +402,14 @@ def build_runtime_payload():
                 '<th style="width:68%;padding:7px 8px 7px 0;text-align:left">Projeto</th>'
                 '<th style="width:32%;padding:7px 0;text-align:right">Bolsistas</th>'
                 '</tr></thead><tbody>'
-                + "".join(project_table_rows)
+                + "".join(institution_project_rows)
                 + "</tbody></table></div></details>"
             )
+            location["description"] += (
+                '<div style="margin:12px 0 4px;color:#334155;font-weight:600">'
+                "Projetos:</div>"
+            )
+        location["description"] += "".join(project_cards)
 
     menus = [{
         "id": institution_menu_id,
