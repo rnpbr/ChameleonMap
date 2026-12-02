@@ -578,12 +578,6 @@ export class MapComponent implements OnInit {
                     ' ' +
                     overlayedPopupButton +
                     '</h1><hr>';
-                  if (location.description && location.description !== 'nan') {
-                    location.popup +=
-                      '<div style = "border-top: 1px; margin-top: -5px; margin-bottom: 15px"> <p>' +
-                      location.description +
-                      '</p> </div> ';
-                  }
                 }
 
                 this.insertTagOnPopup(tag, location);
@@ -869,21 +863,45 @@ export class MapComponent implements OnInit {
   }
 
   private insertTagOnPopup(tag: Tag, location: Location) {
+    const projectMenu = this._menus.find(menu => menu.name === 'Projetos');
+    if (projectMenu && tag.parent_menu === projectMenu.id) {
+      return;
+    }
+
     let opp_btn = '';
     if (tag.description) {
+      const isLocationTag = tag.name === location.name;
       if (tag.overlayed_popup_content && tag.overlayed_popup_content != null) {
         opp_btn = this.overlayedPopup.getOverlayedPopupButtonForTag(tag);
       }
+      const tagTitle = isLocationTag
+        ? opp_btn
+        : `<h3 class="popup-subtitle">${tag.name} ${opp_btn}</h3>`;
+      const tagDescription = isLocationTag
+        ? tag.description.replace(`Instituição: ${location.name}<br>`, '')
+        : tag.description;
+      const tagContent = isLocationTag
+        ? `<div style="margin:8px 0;padding:10px 12px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;">
+            <div style="margin-bottom:4px;color:#475569;font-size:12px;font-weight:600;">Informações da instituição</div>
+            <div style="color:#334155;font-size:13px;line-height:1.4;">${tagDescription}</div>
+          </div>`
+        : `<div>${tagDescription}</div>`;
 
       location.popup +=
         `
       <div class="tag-popup-${tag.id}">
-        <h3 class="popup-subtitle">
-          ${tag.name} ${opp_btn}
-        </h3>
-        <p>${tag.description}</p> 
+        ${tagTitle}
+        ${tagContent}
       </div>
       `;
+
+      if (
+        isLocationTag &&
+        location.description &&
+        location.description !== 'nan'
+      ) {
+        location.popup += `<div class="location-summary">${location.description}</div>`;
+      }
     }
   }
 

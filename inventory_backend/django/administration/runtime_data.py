@@ -1,6 +1,9 @@
 import hashlib
 import os
+import re
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from html import escape
 from struct import pack
 from urllib.parse import quote_plus
 
@@ -105,6 +108,34 @@ def text_value(value):
     return str(value).strip()
 
 
+def institution_city(row):
+    complete_name = text_value(row.get("nm_instituicao_completo"))
+    parts = [part.strip() for part in re.split(r"\s+-\s+", complete_name) if part.strip()]
+    return parts[-1] if len(parts) > 1 else ""
+
+
+def normalized_text(value):
+    return (
+        unicodedata.normalize("NFKD", text_value(value))
+        .encode("ascii", "ignore")
+        .decode("ascii")
+        .casefold()
+    )
+
+
+def project_label_for_name(project_name):
+    parts = [
+        part.strip()
+        for part in re.split(r"\s+-\s+", project_name.strip())
+        if part.strip()
+    ]
+    if not parts:
+        return project_name
+    if normalized_text(parts[-1]) == "comites tecnicos" and len(parts) > 1:
+        return " - ".join(parts[-2:])
+    return parts[-1]
+
+
 def geocode_institution(row):
     institution_name = text_value(row.get("nm_instituicao"))
     if not institution_name:
@@ -112,41 +143,65 @@ def geocode_institution(row):
     if not institution_name:
         return None
 
-    complete_name = text_value(row.get("nm_instituicao_completo"))
-    city = ""
-    if complete_name:
-        parts = [part.strip() for part in complete_name.split("-")]
-        if len(parts) > 1:
-            city = parts[-1]
+    city = institution_city(row)
 
-    institution_key = hashlib.sha256(institution_name.lower().encode("utf-8")).hexdigest()
+    institution_key_value = f"{institution_name}|{city}".casefold()
+    institution_key = hashlib.sha256(institution_key_value.encode("utf-8")).hexdigest()
     cache_key = "institution-geocode:" + institution_key
     cached = cache.get(cache_key)
     if cached is not None:
         return cached
 
-    query = f"{institution_name}, {city}, Brasil" if city else f"{institution_name}, Brasil"
+    abbreviation = text_value(row.get("sg_instituicao")).upper()
+    if not abbreviation:
+        first_word = institution_name.split(maxsplit=1)[0].strip("-.")
+        if first_word.isalpha() and 2 <= len(first_word) <= 5:
+            abbreviation = first_word.upper()
 
-    try:
-        response = requests.get(
-            "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates",
-            params={
-                "SingleLine": query,
-                "f": "json",
-                "outFields": "Match_addr,City,Country",
-                "maxLocations": 1,
-            },
-            timeout=15,
-        )
-        response.raise_for_status()
-        candidates = response.json().get("candidates", [])
-    except (requests.RequestException, ValueError):
+    queries = []
+    if abbreviation and city:
+        queries.append(f"{abbreviation} campus {city}, Brasil")
+    queries.append(
+        f"{institution_name}, {city}, Brasil" if city else f"{institution_name}, Brasil"
+    )
+    candidate = None
+
+    for query in queries:
+        try:
+            response = requests.get(
+                "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates",
+                params={
+                    "SingleLine": query,
+                    "f": "json",
+                    "outFields": "Match_addr,City,Country",
+                    "maxLocations": 10,
+                },
+                timeout=15,
+            )
+            response.raise_for_status()
+            candidates = response.json().get("candidates", [])
+        except (requests.RequestException, ValueError):
+            continue
+
+        if not city:
+            candidate = candidates[0] if candidates else None
+        else:
+            expected_city = normalized_text(city)
+            candidate = next(
+                (
+                    result for result in candidates
+                    if normalized_text(result.get("attributes", {}).get("City"))
+                    == expected_city
+                ),
+                None,
+            )
+        if candidate is not None:
+            break
+
+    if candidate is None:
         return None
 
-    if not candidates:
-        return None
-
-    location = candidates[0].get("location", {})
+    location = candidate.get("location", {})
     if "x" not in location or "y" not in location:
         return None
 
@@ -206,21 +261,34 @@ def build_runtime_payload():
         if not institution_name:
             institution_name = text_value(row.get("nm_instituicao"))
         abbreviation = text_value(row.get("sg_instituicao"))
+        city = institution_city(row)
         student_count = int(row["qt_bolsistas"] or 0)
+        institution_details = [f"Instituição: {institution_name}"]
+        if abbreviation:
+            institution_details.append(f"Sigla: {escape(abbreviation)}")
+        if city:
+            institution_details.append(f"Cidade: {escape(city)}")
 
         locations.append({
             "id": location_id,
             "name": institution_name,
             "latitude": coordinates["latitude"],
             "longitude": coordinates["longitude"],
-            "description": f"{student_count} bolsista{'s' if student_count != 1 else ''}",
+            "description": (
+                '<div style="margin:8px 0;padding:10px 12px;border:1px solid #e2e8f0;'
+                'border-radius:6px;background:#f8fafc">'
+                '<div style="margin-bottom:4px;color:#475569;font-size:12px">'
+                'Total de bolsistas da instituição</div>'
+                f'<strong style="font-size:15px;color:#172554">{student_count} '
+                f"{'bolsista' if student_count == 1 else 'bolsistas'}</strong></div>"
+            ),
             "active": True,
             "overlayed_popup_content": "",
         })
         tags.append({
             "id": tag_id,
             "name": institution_name,
-            "description": f"Instituição: {institution_name}<br>Sigla: {abbreviation}<br>Bolsistas: {student_count}",
+            "description": "<br>".join(institution_details),
             "color": tag_color("institution:" + institution_name),
             "active": True,
             "parent_menu": institution_menu_id,
@@ -254,6 +322,47 @@ def build_runtime_payload():
         project_rows[project_key]["student_count"] += student_count
         project_rows[project_key]["institutions"][institution_name] = student_count
 
+    project_labels = {}
+    project_counts_by_institution = {}
+    for project_key, project in project_rows.items():
+        project_name = project["name"] or project["code"]
+        project_label = project_label_for_name(project_name)
+        project_labels[project_key] = project_label
+        for institution_name, student_count in project["institutions"].items():
+            project_counts_by_institution.setdefault(institution_name, []).append(
+                (project_label, student_count)
+            )
+
+    for location in locations:
+        project_counts = project_counts_by_institution.get(location["name"], [])
+        if project_counts:
+            project_table_rows = []
+            for project_name, student_count in sorted(project_counts):
+                student_label = "bolsista" if student_count == 1 else "bolsistas"
+                project_table_rows.append(
+                    '<tr style="border-top:1px solid #e2e8f0">'
+                    f'<td style="padding:6px 8px 6px 0;vertical-align:top;text-align:left;'
+                    f'overflow-wrap:anywhere">'
+                    f"{escape(project_name)}</td>"
+                    f'<td style="padding:6px 0;text-align:right;white-space:nowrap;'
+                    f'font-weight:600">{student_count} {student_label}</td></tr>'
+                )
+            location["description"] += (
+                '<details style="margin:8px 0 12px;border:1px solid #cbd5e1;'
+                'border-radius:6px;overflow:hidden">'
+                '<summary style="cursor:pointer;padding:9px 10px;background:#f1f5f9;'
+                'font-weight:600;color:#1e293b">Bolsistas por projeto</summary>'
+                '<div style="max-height:220px;overflow:auto;padding:0 10px 16px">'
+                '<table style="width:100%;table-layout:fixed;border-collapse:collapse;'
+                'font-size:12px;line-height:1.4">'
+                '<thead><tr style="color:#64748b">'
+                '<th style="width:68%;padding:7px 8px 7px 0;text-align:left">Projeto</th>'
+                '<th style="width:32%;padding:7px 0;text-align:right">Bolsistas</th>'
+                '</tr></thead><tbody>'
+                + "".join(project_table_rows)
+                + "</tbody></table></div></details>"
+            )
+
     menus = [{
         "id": institution_menu_id,
         "name": "Instituições",
@@ -273,10 +382,7 @@ def build_runtime_payload():
     next_project_tag_id = 3100000
     for project_key in sorted(project_rows):
         project = project_rows[project_key]
-        project_name = project["name"] or project["code"]
-        project_label = project_name
-        if project["code"] and project["code"] not in project_name:
-            project_label = f"{project['code']} - {project_name}"
+        project_label = project_labels[project_key]
 
         related_locations = []
         for institution_name in project["institutions"]:
