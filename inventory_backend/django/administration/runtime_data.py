@@ -130,13 +130,11 @@ def project_label_for_name(project_name):
         for part in re.split(r"\s+-\s+", project_name)
         if part.strip()
     ]
-    if not parts:
-        return project_name
-    if normalized_text(parts[-1]) == "comites tecnicos" and len(parts) > 1:
-        label = " - ".join(parts[-2:])
-    else:
-        label = parts[-1]
-    return re.sub(r"\s+", " ", label).strip()
+    return parts[-1] if parts else project_name
+
+
+def name_with_student_count(name, student_count):
+    return f"{name} ({student_count})"
 
 
 def geocode_institution(row):
@@ -269,7 +267,8 @@ def build_runtime_payload():
         if city:
             menu_name = f"{menu_name} - {city}" if menu_name else city
         student_count = int(row["qt_bolsistas"] or 0)
-        institution_details = [f"Instituição: {institution_name}"]
+        institution_menu_name = name_with_student_count(menu_name, student_count)
+        institution_details = [f"Instituição: {escape(institution_name)}"]
         if abbreviation:
             institution_details.append(f"Sigla: {escape(abbreviation)}")
         if city:
@@ -277,7 +276,7 @@ def build_runtime_payload():
 
         locations.append({
             "id": location_id,
-            "name": menu_name,
+            "name": institution_menu_name,
             "institution_full_name": institution_name,
             "latitude": coordinates["latitude"],
             "longitude": coordinates["longitude"],
@@ -294,7 +293,7 @@ def build_runtime_payload():
         })
         tags.append({
             "id": tag_id,
-            "name": menu_name,
+            "name": institution_menu_name,
             "institution_full_name": institution_name,
             "description": "<br>".join(institution_details),
             "color": tag_color("institution:" + institution_name),
@@ -313,13 +312,21 @@ def build_runtime_payload():
     for row in projects.to_dict("records"):
         project_code = text_value(row.get("cd_projeto"))
         project_name = text_value(row.get("nm_projeto"))
-        project_key = f"{project_code}|{project_name}" if project_code and project_name else (project_code or project_name)
+        project_label = project_label_for_name(project_name or project_code)
+        code_digits = re.sub(r"\D", "", project_code)
+        project_suffix = code_digits[-4:]
+        project_key = (
+            f"{project_suffix}|{normalized_text(project_label)}"
+            if project_suffix
+            else f"name|{normalized_text(project_label)}"
+        )
         if not project_key:
             continue
         if project_key not in project_rows:
             project_rows[project_key] = {
                 "code": project_code,
                 "name": project_name,
+                "label": project_label,
                 "student_count": 0,
                 "institutions": {},
             }
@@ -328,13 +335,14 @@ def build_runtime_payload():
             institution_name = text_value(row.get("nm_instituicao"))
         student_count = int(row.get("qt_bolsistas") or 0)
         project_rows[project_key]["student_count"] += student_count
-        project_rows[project_key]["institutions"][institution_name] = student_count
+        institution_counts = project_rows[project_key]["institutions"]
+        institution_counts[institution_name] = (
+            institution_counts.get(institution_name, 0) + student_count
+        )
 
     project_labels = {}
     for project_key, project in project_rows.items():
-        project_name = project["name"] or project["code"]
-        project_label = project_label_for_name(project_name)
-        project_labels[project_key] = project_label
+        project_labels[project_key] = project["label"]
 
     for location in locations:
         project_cards = []
@@ -358,19 +366,16 @@ def build_runtime_payload():
                 institution_rows.append(
                     f'<tr style="border-top:1px solid #e2e8f0;{row_background}">'
                     '<td style="padding:6px 8px 6px 0;vertical-align:top;text-align:left;'
-                    f'overflow-wrap:anywhere">{escape(institution_name)}</td>'
+                    f'overflow-wrap:anywhere">'
+                    f'{escape(name_with_student_count(institution_name, student_count))}</td>'
                     f'<td style="padding:6px 0;text-align:right;white-space:nowrap;'
                     f'font-weight:600">{student_count} {student_label}</td></tr>'
                 )
 
             current_label = "bolsista" if current_count == 1 else "bolsistas"
-            project_card_label = re.sub(
-                r"\s+", " ", project_labels[project_key]
-            ).strip()
-            if normalized_text(project_card_label).endswith(" - comites tecnicos"):
-                project_card_label = re.sub(
-                    r"\s+-\s+", " ", project_card_label, count=1
-                ).strip()
+            project_card_label = name_with_student_count(
+                project_labels[project_key], project["student_count"]
+            )
             institution_project_rows.append(
                 '<tr style="border-top:1px solid #e2e8f0">'
                 '<td style="padding:6px 8px 6px 0;vertical-align:top;text-align:left;'
@@ -432,7 +437,7 @@ def build_runtime_payload():
 
     menus = [{
         "id": institution_menu_id,
-        "name": "Instituições",
+        "name": "Instituições (nº de bolsistas)",
         "group": institution_menu_group_id,
         "hierarchy_level": 0,
         "active": True,
@@ -440,7 +445,7 @@ def build_runtime_payload():
 
     menus.append({
         "id": project_menu_id,
-        "name": "Projetos",
+        "name": "Projetos (nº de bolsistas)",
         "group": project_menu_group_id,
         "hierarchy_level": 0,
         "active": True,
@@ -449,7 +454,9 @@ def build_runtime_payload():
     next_project_tag_id = 3100000
     for project_key in sorted(project_rows):
         project = project_rows[project_key]
-        project_label = project_labels[project_key]
+        project_label = name_with_student_count(
+            project_labels[project_key], project["student_count"]
+        )
 
         related_locations = []
         for institution_name in project["institutions"]:
@@ -460,7 +467,7 @@ def build_runtime_payload():
         tags.append({
             "id": next_project_tag_id,
             "name": project_label,
-            "description": f"Projeto: {project_label}<br>Bolsistas: {project['student_count']}",
+            "description": f"Projeto: {escape(project_label)}<br>Bolsistas: {project['student_count']}",
             "color": tag_color("project:" + project_key),
             "active": True,
             "parent_menu": project_menu_id,

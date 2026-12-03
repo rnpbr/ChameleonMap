@@ -863,7 +863,7 @@ export class MapComponent implements OnInit {
   }
 
   private insertTagOnPopup(tag: Tag, location: Location) {
-    const projectMenu = this._menus.find(menu => menu.name === 'Projetos');
+    const projectMenu = this._menus.find(menu => menu.name.startsWith('Projetos'));
     if (projectMenu && tag.parent_menu === projectMenu.id) {
       return;
     }
