@@ -2,7 +2,7 @@ import os
 
 import requests
 
-from importer.sources.InfraDPDI.models import *
+from importer.sources.InfraDPDI.models import NetboxResponse
 
 baseUrl = os.environ.get("INFRADPDI_BASEURL")
 
@@ -28,7 +28,7 @@ def getSites(data_number, headers):
     sites = requests.get(url, headers=headers, verify=False).json()
     nextURL = sites["next"]
 
-    while type(nextURL) == str:
+    while isinstance(nextURL, str):
         url = nextURL
         currentSites = requests.get(url, headers=headers, verify=False).json()
         sites["results"] += currentSites["results"]
@@ -46,7 +46,7 @@ def getDevices(data_number, headers):
     devices = requests.get(url, headers=headers, verify=False).json()
     nextURL = devices["next"]
 
-    while type(nextURL) == str:
+    while isinstance(nextURL, str):
         url = nextURL
         currentDevices = requests.get(url, headers=headers, verify=False).json()
         devices["results"] += currentDevices["results"]
@@ -64,7 +64,7 @@ def getTags(data_number, headers):
     tags = requests.get(url, headers=headers, verify=False).json()
     nextURL = tags["next"]
 
-    while type(nextURL) == str:
+    while isinstance(nextURL, str):
         url = nextURL
         currentTags = requests.get(url, headers=headers, verify=False).json()
         tags["results"] += currentTags["results"]

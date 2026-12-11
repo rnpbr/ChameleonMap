@@ -1,4 +1,5 @@
 import re
+import unicodedata
 
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -8,7 +9,6 @@ from tenant_users.tenants.models import TenantBase, UserProfile
 
 # Regex for main label: letters, numbers, hyphen, accented, 2-26 characters, not only numbers, does not start/end with hyphen
 label_regex = r"^(?!-)[a-z0-9àáâãéêíóôõúüç-]{2,26}(?<!-)$"
-import unicodedata
 
 
 def is_valid_label(label):

@@ -1,6 +1,6 @@
 from django.db import connection
 
-from administration.models import *
+from administration.models import Link, Links_group, Location, Menu, MenuGroup, Tag
 
 saveLogs = {"success": [], "warnings": [], "errors": []}
 
@@ -69,7 +69,7 @@ def createRelatedLocationsRecord(relatedLocationsId, tagName):
     for relatedLocationId in relatedLocationsId:
         try:
             relatedLocationsRecord.append(Location.objects.get(pk=relatedLocationId))
-        except:
+        except Location.DoesNotExist:
             createRelationshipLog("warnings", tagName, relatedLocationId)
 
     return relatedLocationsRecord

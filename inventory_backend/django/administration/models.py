@@ -193,9 +193,6 @@ class Kml_shape(models.Model):
     )
     name_translation = GenericRelation(NameTranslation)
 
-    def user_directory_path(instance, filename):
-        return "assets/{1}".format()
-
     class Meta:
         ordering = ["name"]
         verbose_name = _("KML Shape")
@@ -347,9 +344,6 @@ class Map_configuration(models.Model):
             "After the elementios creation, an automatic translation will be added for each selected language."
         ),
     )
-
-    def user_directory_path(instance, filename):
-        return "assets/{1}".format()
 
     class Meta:
         verbose_name = _("Map Settings")

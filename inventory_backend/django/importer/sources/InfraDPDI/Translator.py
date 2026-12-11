@@ -1,6 +1,5 @@
-from administration.models import *
-from importer.models import *
-from importer.sources.InfraDPDI.models import *
+from administration.models import Location, Menu, Tag
+from importer.models import LocationsType, MapData, MenusType, TagsType
 
 
 def getMenuByName(name, mapData):
@@ -24,7 +23,7 @@ def queryMenuIdByNameAndUpdateCounting(name, menusAddedCounter):
     else:  # Nome não existe no banco
         try:
             queriedMenuID = Menu.objects.latest("pk").pk
-        except:
+        except Menu.DoesNotExist:
             queriedMenuID = -1
         menusAddedCounter += 1
         return queriedMenuID + menusAddedCounter, menusAddedCounter
@@ -37,7 +36,7 @@ def queryLocationIdByNameAndUpdateCounting(name, locationIDCounter):
     else:  # Nome não existe no banco
         try:
             queriedLocationID = Location.objects.latest("pk").pk
-        except:
+        except Location.DoesNotExist:
             queriedLocationID = -1
         locationIDCounter += 1
         return queriedLocationID + locationIDCounter, locationIDCounter
@@ -50,7 +49,7 @@ def queryTagIdByNameAndUpdateCounting(name, tagIDCounter):
     else:  # Nome não existe no banco
         try:
             queriedTagID = Tag.objects.latest("pk").pk
-        except:
+        except Tag.DoesNotExist:
             queriedTagID = -1
         tagIDCounter += 1
         return queriedTagID + tagIDCounter, tagIDCounter
@@ -59,7 +58,7 @@ def queryTagIdByNameAndUpdateCounting(name, tagIDCounter):
 def generateLocations(netboxResponse, mapData, translator, locationIDCounter):  # Trocar primeira letra por minuscula
     sites = netboxResponse.sites
     for site in sites:
-        if site.latitude == None or site.longitude == None:
+        if site.latitude is None or site.longitude is None:
             continue
 
         queriedId, locationIDCounter = queryLocationIdByNameAndUpdateCounting(site.name, locationIDCounter)

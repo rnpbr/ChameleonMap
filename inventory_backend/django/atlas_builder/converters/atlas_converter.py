@@ -126,10 +126,6 @@ class AtlasConverter:
 
         deslocatedXGeo = xGeo + 180
         deslocatedYGeo = yGeo + 90
-        initialXAtlas = 1
-        finalXAtlas = 10
-        initialYAtlas = 0
-        finalYAtlas = 9
         xAtlas = 1 + deslocatedXGeo * 9 / (360)
         yAtlas = 1 + deslocatedYGeo * 9 / (180)
 
