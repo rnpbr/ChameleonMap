@@ -59,6 +59,7 @@ AVAILABLE_IMPORTS=''
 
 ## InfraDPDI settings
 INFRADPDI_TOKEN=''
+INFRADPDI_BASEURL=''
 
 # Atlas Importer Settings
 GATEWAY_BASE_URL=''
