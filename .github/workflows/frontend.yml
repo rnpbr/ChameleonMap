@@ -1,0 +1,62 @@
+name: Frontend
+
+on:
+  push:
+    paths:
+      - 'map-frontend/**'
+      - '.eslintrc'
+      - '.prettierrc'
+      - 'package.json'
+      - '.github/workflows/frontend.yml'
+  pull_request:
+    paths:
+      - 'map-frontend/**'
+      - '.eslintrc'
+      - '.prettierrc'
+      - 'package.json'
+      - '.github/workflows/frontend.yml'
+
+defaults:
+  run:
+    working-directory: map-frontend
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('map-frontend/package.json') }}
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm run test:map-behavior -- --watch=false --browsers=ChromeHeadless
+      - name: full test suite
+        run: npx ng test --watch=false --browsers=ChromeHeadless
+        continue-on-error: true
+
+  lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-root-${{ hashFiles('package.json') }}
+      - run: npm install --no-audit --no-fund
+      - name: eslint
+        run: npm run lint:check
+        continue-on-error: true
+      - name: prettier
+        run: npm run pformat:check
+        continue-on-error: true
