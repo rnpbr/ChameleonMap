@@ -1,15 +1,15 @@
 .map-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-  }
-  
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
 .map-frame {
   height: 100%;
 }
-  
+
 #map {
   height: 100%;
 }
@@ -37,9 +37,15 @@
 }
 
 @keyframes rotate-phone {
-  0% { transform: rotate(0); }
-  50% { transform: rotate(-90deg); }
-  100% { transform: rotate(0); }
+  0% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
 }
 
 .fa-mobile-alt {
@@ -88,4 +94,3 @@
 .leaflet-control-zoom {
   top: 10px; /* move it a bit down from the top */
 }
-

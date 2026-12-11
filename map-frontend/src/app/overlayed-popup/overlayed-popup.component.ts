@@ -1,7 +1,7 @@
-import { 
-  Component, 
-  Inject, 
-  OnInit, 
+import {
+  Component,
+  Inject,
+  OnInit,
   ViewChild,
   ElementRef,
   Type,
@@ -15,7 +15,6 @@ import { SubMapComponent } from '../sub-map/sub-map.component';
   templateUrl: './overlayed-popup.component.html',
   styleUrls: ['./overlayed-popup.component.css']
 })
-
 export class OverlayedPopupComponent {
   @ViewChild(SubMapComponent) subMap: SubMapComponent;
   @ViewChild('overlayed_popup_conteiner') overlayedPopupContainer: ElementRef;
@@ -86,7 +85,7 @@ export class OverlayedPopupComponent {
       const popup = this.overlayedPopupContainer.nativeElement;
       this.overlayedPopupTitle.nativeElement.innerHTML = `<div>${title}</div>`;
       // this.subMap.keeper = this._currentKeeper;
-      this.subMap.setContentDirectly(content)
+      this.subMap.setContentDirectly(content);
       // this.setNewTabButtonLink();
 
       popup.classList.add('visible');
@@ -102,14 +101,17 @@ export class OverlayedPopupComponent {
     this._isActive = false;
   }
 
-
   private setCurrentKeeperByButtonId(buttonId: string) {
     if (buttonId.includes('location')) {
       this._currentKeeperType = 'location';
-      this._currentKeeper = this.getLocationById(this.getLocationIdByButtonHtmlId(buttonId));
+      this._currentKeeper = this.getLocationById(
+        this.getLocationIdByButtonHtmlId(buttonId)
+      );
     } else if (buttonId.includes('tag')) {
       this._currentKeeperType = 'tag';
-      this._currentKeeper = this.getTagById(this.getTagIdByButtonHtmlId(buttonId));
+      this._currentKeeper = this.getTagById(
+        this.getTagIdByButtonHtmlId(buttonId)
+      );
     }
 
     // Set title
@@ -124,9 +126,18 @@ export class OverlayedPopupComponent {
     return name;
   }
 
-  private setNewTabButtonLink(type: string = this._currentKeeperType, id: number = this._currentKeeper.id) {
-    this.newtabButton.nativeElement.setAttribute('routerLink', `${type}/detail/${id}`)
-    this.newtabButton.nativeElement.setAttribute('href', `${type}/detail/${id}`)
+  private setNewTabButtonLink(
+    type: string = this._currentKeeperType,
+    id: number = this._currentKeeper.id
+  ) {
+    this.newtabButton.nativeElement.setAttribute(
+      'routerLink',
+      `${type}/detail/${id}`
+    );
+    this.newtabButton.nativeElement.setAttribute(
+      'href',
+      `${type}/detail/${id}`
+    );
   }
 
   private getLocationIdByButtonHtmlId(buttonId: string): number {

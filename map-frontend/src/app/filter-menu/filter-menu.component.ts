@@ -3,7 +3,7 @@ import {
   Input,
   Output,
   EventEmitter,
-  ViewChild,
+  ViewChild
 } from '@angular/core';
 import { EventEmitterService } from '../event-emitter.service';
 import { PinnedMenusSidebarComponent } from './pinned-menus-sidebar/pinned-menus-sidebar.component';
@@ -22,7 +22,8 @@ enum TagsMenuButtonBehavior {
   styleUrls: ['./filter-menu.component.css']
 })
 export class FilterMenuComponent {
-  @ViewChild(PinnedMenusSidebarComponent) pinnedMenusSidebar: PinnedMenusSidebarComponent;
+  @ViewChild(PinnedMenusSidebarComponent)
+  pinnedMenusSidebar: PinnedMenusSidebarComponent;
 
   get hasPinnedMenus(): boolean {
     return (this.pinnedMenusSidebar?._pinnedMenus?.length ?? 0) > 0;
@@ -35,15 +36,16 @@ export class FilterMenuComponent {
   private _linkGroups: Array<LinksGroup>;
   public _locations: Array<Location>;
   public _selectedTagsMenuId: number;
-  private _selectedMenusByGroup: { [key: string]: number } ;
+  private _selectedMenusByGroup: { [key: string]: number };
   public headerStyle: 'background:red';
   public isCollapsed = false;
   public _currentMenusPallete: string;
   public _hasMenuGroupTabs: boolean;
-  public currentBehaviorOfMultipleTagsVisibilityButton: TagsMenuButtonBehavior = TagsMenuButtonBehavior.CloseAllEyes;
+  public currentBehaviorOfMultipleTagsVisibilityButton: TagsMenuButtonBehavior =
+    TagsMenuButtonBehavior.CloseAllEyes;
   tagsMenuButtonBehavior = TagsMenuButtonBehavior;
   public _linksActive: boolean;
-  public activeMenus: Array<Menu>
+  public activeMenus: Array<Menu>;
 
   @Input()
   get menugroups() {
@@ -165,10 +167,13 @@ export class FilterMenuComponent {
   @Output()
   shapeReactivated = new EventEmitter();
 
-  get mapMarkers(): Array<MapMarkerType>{
-   let markers: Array<MapMarkerType> = [];
-   markers = markers.concat(this.tags).concat(this.linkGroups).concat(this.kmlShapes);
-   return markers;
+  get mapMarkers(): Array<MapMarkerType> {
+    let markers: Array<MapMarkerType> = [];
+    markers = markers
+      .concat(this.tags)
+      .concat(this.linkGroups)
+      .concat(this.kmlShapes);
+    return markers;
   }
 
   /** Emitted when an item name is clicked, so the map can focus its elements. */
@@ -179,10 +184,16 @@ export class FilterMenuComponent {
   @Output()
   menuFocus = new EventEmitter<Menu>();
 
-  constructor(private eventEmitterService: EventEmitterService, private matIconRegistry: MatIconRegistry, private domSanitizer: DomSanitizer) {
+  constructor(
+    private eventEmitterService: EventEmitterService,
+    private matIconRegistry: MatIconRegistry,
+    private domSanitizer: DomSanitizer
+  ) {
     this.matIconRegistry.addSvgIcon(
       'eye-off',
-      this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/eye-off.svg')
+      this.domSanitizer.bypassSecurityTrustResourceUrl(
+        'assets/icons/eye-off.svg'
+      )
     );
   }
 
@@ -218,7 +229,7 @@ export class FilterMenuComponent {
 
   menuClick(menu: Menu) {
     if (this.selectedTagsMenuId !== menu.id) {
-      let lastMenu = this.getMenuById(this.selectedTagsMenuId);
+      const lastMenu = this.getMenuById(this.selectedTagsMenuId);
       if (lastMenu) {
         lastMenu.expanded = false;
       }
@@ -255,14 +266,14 @@ export class FilterMenuComponent {
       }
     }
 
-    for (let linkGroup of this._linkGroups) {
+    for (const linkGroup of this._linkGroups) {
       if (linkGroup.parent_menu == menu.id) {
         linkGroup.visibility = false;
         this.removeLinesByLinkGroup(linkGroup);
       }
     }
 
-    for (let shape of this._kmlShapes) {
+    for (const shape of this._kmlShapes) {
       if (shape.parent_menu == menu.id) {
         if (shape.visibility) {
           this.kmlVisibilityClick(shape, event);
@@ -283,7 +294,7 @@ export class FilterMenuComponent {
       }
     }
 
-    for (let linkGroup of this._linkGroups) {
+    for (const linkGroup of this._linkGroups) {
       if (linkGroup.parent_menu == menu.id) {
         if (!linkGroup.visibility) {
           this.LGVisibilityClick(linkGroup, event);
@@ -291,7 +302,7 @@ export class FilterMenuComponent {
       }
     }
 
-    for (let shape of this._kmlShapes) {
+    for (const shape of this._kmlShapes) {
       if (shape.parent_menu == menu.id) {
         if (!shape.visibility) {
           this.kmlVisibilityClick(shape, event);
@@ -306,48 +317,48 @@ export class FilterMenuComponent {
     menu.expanded = !menu.expanded;
     event.stopPropagation();
   }
-  
+
   onMenuPinClicked(menu: Menu, event: any) {
     this.toggleMenuPin(menu, event);
     this.specialMenuPinRules(menu, event);
   }
 
   private toggleMenuPin(menu: Menu, event: any) {
-    menu.pinned ? this.unlockMenuButtonClicked(menu, event): this.pinMenuButtonClicked(menu, event);
+    menu.pinned
+      ? this.unlockMenuButtonClicked(menu, event)
+      : this.pinMenuButtonClicked(menu, event);
   }
 
   private specialMenuPinRules(selectedMenu: Menu, event: any) {
-    if (selectedMenu.name.includes("Ipê")) {
+    if (selectedMenu.name.includes('Ipê')) {
       this._menus.forEach((menu) => {
-        if (menu.name.includes("Ipê") && selectedMenu.id != menu.id) {
+        if (menu.name.includes('Ipê') && selectedMenu.id != menu.id) {
           this.toggleMenuPin(menu, event);
           return;
         }
-      })
+      });
+    } else if (selectedMenu.name.includes('CNDs')) {
+      this._menus.forEach((menu) => {
+        if (menu.name.includes('CNDs') && selectedMenu.id != menu.id) {
+          this.toggleMenuPin(menu, event);
+          return;
+        }
+      });
     }
-    else if (selectedMenu.name.includes("CNDs")) {
-      this._menus.forEach((menu) => {
-        if (menu.name.includes("CNDs") && selectedMenu.id != menu.id) {
-          this.toggleMenuPin(menu, event);
-          return;
-        }
-      })
-    } 
-
   }
 
   pinMenuButtonClicked(menu: Menu, event: any) {
-    this.pinMenu(menu)
-    this.pinnedMenusSidebar.addPinnedMenu(menu)
+    this.pinMenu(menu);
+    this.pinnedMenusSidebar.addPinnedMenu(menu);
     this.menuCliked.emit({ selectedTagsMenuId: this.selectedTagsMenuId });
     event.stopPropagation();
   }
 
-  pinMenu(menu: Menu){
+  pinMenu(menu: Menu) {
     menu.pinned = true;
   }
 
-  unpinMenu(menu: Menu){
+  unpinMenu(menu: Menu) {
     menu.pinned = false;
   }
 
@@ -394,8 +405,7 @@ export class FilterMenuComponent {
     }
   }
 
-
-  getMarkerType(marker: MapMarkerType): string{
+  getMarkerType(marker: MapMarkerType): string {
     if (!marker) return 'undefined';
     if (isKml(marker)) return 'KmlLayerDto';
     if ('kml_file' in marker) return 'KmlShape';
@@ -404,38 +414,41 @@ export class FilterMenuComponent {
     return 'undefined';
   }
 
-  getMarkerColor(marker: MapMarkerType){
-    let color = 'rgb(154, 154, 154)'
+  getMarkerColor(marker: MapMarkerType) {
+    let color = 'rgb(154, 154, 154)';
 
-    if(this.isMarkerTag(marker)){
+    if (this.isMarkerTag(marker)) {
       color = marker.color;
-    }else if(this.isMarkerKmlLayerDto(marker) || this.isMarkerLinksGroup(marker)){ 
-      color = marker.links_color
+    } else if (
+      this.isMarkerKmlLayerDto(marker) ||
+      this.isMarkerLinksGroup(marker)
+    ) {
+      color = marker.links_color;
     }
 
     return color;
   }
-  getMarkerCurrentColor(marker: MapMarkerType){
-    let color = 'rgb(154, 154, 154)'
+  getMarkerCurrentColor(marker: MapMarkerType) {
+    let color = 'rgb(154, 154, 154)';
 
-    if(this.isMarkerTag(marker)){
+    if (this.isMarkerTag(marker)) {
       color = marker.currentColor;
-    }else if(this.isMarkerKmlLayerDto(marker)){
+    } else if (this.isMarkerKmlLayerDto(marker)) {
       color = marker.currentColor;
-    }else if(this.isMarkerLinksGroup(marker)){
-      color = marker.currentColor
+    } else if (this.isMarkerLinksGroup(marker)) {
+      color = marker.currentColor;
     }
 
     return color;
   }
 
-  isMarkerTag(marker: MapMarkerType): marker is Tag{
+  isMarkerTag(marker: MapMarkerType): marker is Tag {
     return isTag(marker);
   }
-  isMarkerLinksGroup(marker: MapMarkerType): marker is LinksGroup{
+  isMarkerLinksGroup(marker: MapMarkerType): marker is LinksGroup {
     return isLinksGroup(marker);
   }
-  isMarkerKmlLayerDto(marker: MapMarkerType): marker is KmlLayerDto{
+  isMarkerKmlLayerDto(marker: MapMarkerType): marker is KmlLayerDto {
     return isKml(marker);
   }
 
@@ -459,24 +472,24 @@ export class FilterMenuComponent {
       : 'rgb(154, 154, 154)';
   }
 
-  isMarkerActive(marker: MapMarkerType): boolean{
+  isMarkerActive(marker: MapMarkerType): boolean {
     let activity: boolean = true;
-    if(this.isMarkerTag(marker)){
+    if (this.isMarkerTag(marker)) {
       activity = marker.active && marker.dependenciesActive;
     }
 
     return activity;
   }
 
-  onMarkerToogleVisibilityButtonClick(marker: MapMarkerType, event: any){
-    if(typeof marker === "object"){
+  onMarkerToogleVisibilityButtonClick(marker: MapMarkerType, event: any) {
+    if (typeof marker === 'object') {
       event.stopPropagation();
-      switch(this.getMarkerType(marker)){
+      switch (this.getMarkerType(marker)) {
         case 'Tag':
           this.visibilityClick(marker, event);
           break;
         case 'KmlLayerDto':
-          this.kmlVisibilityClick(marker, event);      
+          this.kmlVisibilityClick(marker, event);
           break;
         case 'LinksGroup':
           this.LGVisibilityClick(marker, event);
@@ -503,10 +516,8 @@ export class FilterMenuComponent {
     kmlShape.visibility = !kmlShape.visibility;
 
     if (kmlShape.parent_menu === this.selectedTagsMenuId) {
-      if (kmlShape.visibility)
-        this.insertKmlShape(kmlShape)
-      else
-        this.removeKmlShape(kmlShape)
+      if (kmlShape.visibility) this.insertKmlShape(kmlShape);
+      else this.removeKmlShape(kmlShape);
     }
 
     if (kmlShape.parent_menu === this.selectedTagsMenuId)
@@ -515,8 +526,8 @@ export class FilterMenuComponent {
 
   pinClick(marker: any, event: any) {
     event.stopPropagation();
-    let color = this.getMarkerColor(marker);
-    let currentColor = this.getMarkerCurrentColor(marker);
+    const color = this.getMarkerColor(marker);
+    const currentColor = this.getMarkerCurrentColor(marker);
     if (currentColor === color) {
       marker.currentColor = '#AFBAC4';
     } else {
@@ -547,19 +558,22 @@ export class FilterMenuComponent {
 
     let allItemsAreClosed = true;
 
-    this._tags?.forEach(tag => {
+    this._tags?.forEach((tag) => {
       if (tag.parent_menu === menuId && tag.visibility) {
         allItemsAreClosed = false;
       }
     });
 
-    this._kmlShapes?.forEach(shape => {
-      if (shape.parent_menu === menuId && (shape.visibility || shape.visibility == undefined)) {
+    this._kmlShapes?.forEach((shape) => {
+      if (
+        shape.parent_menu === menuId &&
+        (shape.visibility || shape.visibility == undefined)
+      ) {
         allItemsAreClosed = false;
       }
     });
 
-    this._linkGroups?.forEach(linkGroup => {
+    this._linkGroups?.forEach((linkGroup) => {
       if (linkGroup.parent_menu === menuId && linkGroup.visibility) {
         allItemsAreClosed = false;
       }
@@ -573,7 +587,7 @@ export class FilterMenuComponent {
 
   updateAllMenuEyeBehaviors() {
     if (this.activeMenus) {
-      this.activeMenus.forEach(menu => {
+      this.activeMenus.forEach((menu) => {
         this.checkActiveMenuTagsVisibilityStatus(menu.id);
       });
     }
@@ -595,9 +609,9 @@ export class FilterMenuComponent {
 
   getGroupNameId(name: string): number | null {
     if (!this.menugroups) {
-      return null
+      return null;
     }
-    for (let group of this.menugroups) {
+    for (const group of this.menugroups) {
       if (name == group.name) {
         return group.id;
       }
@@ -622,20 +636,24 @@ export class FilterMenuComponent {
   }
 
   getActiveMenus(): Array<Menu> {
-    if (this._currentMenusPallete == "Links") {
+    if (this._currentMenusPallete == 'Links') {
       return [];
     }
     if (this._menus && this._menus.length > 0) {
-      let menus = this._menus
-      let activeMenus = menus.filter((menu) => {
-        var menuGroupSelected = true;
+      const menus = this._menus;
+      const activeMenus = menus.filter((menu) => {
+        let menuGroupSelected = true;
         if (this) {
-          menuGroupSelected = menu.group == this.getGroupNameId(this._currentMenusPallete);
+          menuGroupSelected =
+            menu.group == this.getGroupNameId(this._currentMenusPallete);
         }
         return menu.active && menuGroupSelected;
       });
       if (activeMenus.length > 0) {
-        let newSelectedMenu = this.getMenuById(this.selectedMenusByGroup[this._currentMenusPallete]) || activeMenus[0];
+        const newSelectedMenu =
+          this.getMenuById(
+            this.selectedMenusByGroup[this._currentMenusPallete]
+          ) || activeMenus[0];
         this.menuClick(newSelectedMenu);
       }
       this.updateAllMenuEyeBehaviors();

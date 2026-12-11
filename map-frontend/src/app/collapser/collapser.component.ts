@@ -15,7 +15,7 @@ export class CollapserComponent implements OnInit {
   ngOnInit(): void {}
 
   @Input()
-  public hasTabs: boolean
+  public hasTabs: boolean;
 
   collapseToggle(item: any, event: any) {
     this.collapsed = !this.collapsed;

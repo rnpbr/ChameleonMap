@@ -6,14 +6,15 @@ from .builder import build_map_data
 
 MAP_DATA_CACHE_TIMEOUT = 60 * 60 * 24  # 24h
 
+
 def current_schema_name(schema_name=None):
     if schema_name:
         return schema_name
-    return getattr(connection, 'schema_name', None) or 'public'
+    return getattr(connection, "schema_name", None) or "public"
 
 
 def map_data_cache_key(schema_name=None):
-    return f'map_data:v{MAP_DATA_VERSION}:{current_schema_name(schema_name)}'
+    return f"map_data:v{MAP_DATA_VERSION}:{current_schema_name(schema_name)}"
 
 
 def invalidate_map_data_cache(schema_name=None):

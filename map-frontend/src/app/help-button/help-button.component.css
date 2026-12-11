@@ -1,11 +1,11 @@
-#info-icon{
+#info-icon {
   position: fixed;
   z-index: 777;
   font-size: 40px;
   color: #9b9b9b;
   cursor: pointer;
-  display: flex;    
-  align-items: center;   
+  display: flex;
+  align-items: center;
   justify-content: center;
   text-align: center;
   width: 40px;
@@ -19,9 +19,9 @@
 }
 
 @media (max-width: 978px) {
-  #info-icon{
+  #info-icon {
     font-size: 30px;
-    width: 30px;   
-    height: 30px; 
+    width: 30px;
+    height: 30px;
   }
 }

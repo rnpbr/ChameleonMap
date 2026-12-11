@@ -14,9 +14,9 @@ logger = logging.getLogger(__name__)
 
 
 def translatingOnSaving(sender, instance, created, raw=False, **kwargs):
-    if not created or raw or not getattr(instance, 'translatable', True):
+    if not created or raw or not getattr(instance, "translatable", True):
         return
-    tenant = getattr(connection, 'tenant', None)
+    tenant = getattr(connection, "tenant", None)
     # After commit, so the admin save never waits on the translator and inline translations already exist
     transaction.on_commit(
         lambda: threading.Thread(target=_translateElement, args=(instance, tenant), daemon=True).start()
@@ -27,6 +27,7 @@ def _tenantContext(tenant):
     if tenant is None:
         return nullcontext()
     from django_tenants.utils import tenant_context
+
     return tenant_context(tenant)
 
 
@@ -40,7 +41,7 @@ def _translateElement(instance, tenant):
             existingLanguages = set(
                 NameTranslation.objects.filter(
                     content_type=ContentType.objects.get_for_model(instance), object_id=instance.id
-                ).values_list('language_code', flat=True)
+                ).values_list("language_code", flat=True)
             )
             translated = False
             for language in settings.automatic_translation_languages.all():
@@ -53,7 +54,9 @@ def _translateElement(instance, tenant):
                         targetLanguageCode=language.code,
                     )
                 except Exception:
-                    logger.warning("Automatic translation to '%s' failed for %r", language.code, instance, exc_info=True)
+                    logger.warning(
+                        "Automatic translation to '%s' failed for %r", language.code, instance, exc_info=True
+                    )
 
             # NameTranslation saves don't trigger the map data cache signals
             if translated:
@@ -66,4 +69,4 @@ def _translateElement(instance, tenant):
 
 def connect_translation_signals():
     for model in TRANSLATABLE_MODELS:
-        post_save.connect(translatingOnSaving, sender=model, dispatch_uid=f'translate_on_save_{model.__name__}')
+        post_save.connect(translatingOnSaving, sender=model, dispatch_uid=f"translate_on_save_{model.__name__}")

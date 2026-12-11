@@ -1,6 +1,8 @@
 from django.shortcuts import redirect
 from unfold.admin import ModelAdmin
+
 from administration.admin import map_admin_site
+
 from .models import TranslationsGeneratorTool
 
 
@@ -23,7 +25,4 @@ class TranslationsGeneratorToolAdmin(ModelAdmin):
         return redirect("admin:generate_translations")
 
 
-map_admin_site.register(
-    TranslationsGeneratorTool,
-    TranslationsGeneratorToolAdmin
-)
+map_admin_site.register(TranslationsGeneratorTool, TranslationsGeneratorToolAdmin)

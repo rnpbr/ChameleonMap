@@ -1,6 +1,7 @@
 from django.urls import path
+
 from .views import *
 
 urlpatterns = [
-    path('openran/', getAtlasFromOpenRANGateway),
+    path("openran/", getAtlasFromOpenRANGateway),
 ]

@@ -6,7 +6,6 @@ import * as L from 'leaflet';
   templateUrl: './tooltip.component.html',
   styleUrls: ['./tooltip.component.css']
 })
-
 export class TooltipComponent {
   // Onboarding steps
   private hasShownTabsTooltip = false;
@@ -19,9 +18,9 @@ export class TooltipComponent {
   private selectedLocation: HTMLElement;
   private expandPopup: HTMLElement;
 
-  public continueText = "Continuar";
+  public continueText = 'Continuar';
 
-  public centeredTooltipText = "";
+  public centeredTooltipText = '';
 
   public centeredTooltipEnabled = false;
   public currentStepTooltipEnabled = false;
@@ -31,7 +30,7 @@ export class TooltipComponent {
 
   @Input() map: L.Map;
 
-  public showOnboardingIfNeeded(mapName: String) {
+  public showOnboardingIfNeeded(mapName: string) {
     // Check if the user has visited before using localStorage
     if (localStorage.getItem('firstVisit') == null && window.innerWidth > 500) {
       this.askToStartOnboarding(mapName);
@@ -39,8 +38,8 @@ export class TooltipComponent {
     }
   }
 
-  askToStartOnboarding(mapName: String) {
-    this.centeredTooltipText = `Bem-vindo ao ${mapName}. Para iniciar o tutorial, clique em Continuar.`
+  askToStartOnboarding(mapName: string) {
+    this.centeredTooltipText = `Bem-vindo ao ${mapName}. Para iniciar o tutorial, clique em Continuar.`;
     this.centeredTooltipEnabled = true;
   }
 
@@ -63,7 +62,9 @@ export class TooltipComponent {
     this.map.dragging.disable();
     /* Menu tabs */
     if (!this.hasShownTabsTooltip) {
-      let tabs = document.getElementById('menu-groups-tabs') as HTMLDivElement;
+      const tabs = document.getElementById(
+        'menu-groups-tabs'
+      ) as HTMLDivElement;
       if (tabs != null) {
         this.quoteCentered = false;
         this.addTooltipNextTo(
@@ -80,7 +81,9 @@ export class TooltipComponent {
     }
     /* Menus */
     if (!this.hasShownMenusTooltip) {
-      let menus = document.getElementById('menu-button-expand') as HTMLDivElement;
+      const menus = document.getElementById(
+        'menu-button-expand'
+      ) as HTMLDivElement;
       this.quoteCentered = false;
       this.addTooltipNextTo(
         menus,
@@ -92,7 +95,7 @@ export class TooltipComponent {
     /* Tags */
     if (!this.hasShownTagsTooltip) {
       this.quoteCentered = false;
-      let tags = document.getElementById('eye') as HTMLDivElement;
+      const tags = document.getElementById('eye') as HTMLDivElement;
       this.addTooltipNextTo(
         tags,
         'Cada Menu contém elementos geolocalizados, conhecidos como <b>Tags</b>, que são identificados por sua cor.<br>Cada tag está relacionada com uma ou mais localizações no mapa. Podemos identificar a distribuição das tags no mapa por sua cor.<br>Pode-se também ocultar a visibilidade de uma tag específica ao clicar no ícone de olho ao lado da mesma.'
@@ -102,7 +105,7 @@ export class TooltipComponent {
     }
     /* Location */
     if (!this.hasShownLocationTooltip) {
-      let location = this.getLocationOnMap();
+      const location = this.getLocationOnMap();
       if (location) {
         this.selectedLocation = location;
         this.addTooltipNextTo(
@@ -115,9 +118,9 @@ export class TooltipComponent {
     }
     /* Popup */
     if (!this.hasShownPopupTooltip) {
-      let pos = this.selectedLocation.getBoundingClientRect();
+      const pos = this.selectedLocation.getBoundingClientRect();
       this.click(pos.x, pos.y);
-      let popup = this.getOpenOverlayedPopupIcon();
+      const popup = this.getOpenOverlayedPopupIcon();
       if (!popup) {
         this.onSkipClick();
         return;
@@ -132,11 +135,13 @@ export class TooltipComponent {
     }
     /* Overlayed Popup */
     if (!this.hasShownOverlayedPopupTooltip) {
-      let pos = this.expandPopup.getBoundingClientRect();
+      const pos = this.expandPopup.getBoundingClientRect();
       this.click(pos.x, pos.y);
-      let popup = document.getElementsByClassName('overlayed-popup-title')[0] as HTMLDivElement;
+      const popup = document.getElementsByClassName(
+        'overlayed-popup-title'
+      )[0] as HTMLDivElement;
       this.isLastTooltip = true;
-      this.continueText = "Finalizar tutorial";
+      this.continueText = 'Finalizar tutorial';
       this.addTooltipNextTo(
         popup,
         'Por fim, este é o <b>Popup Estendido</b>, onde podemos visualizar de forma ampla e detalhada informações sobre a localização desejada.<br>Obrigado por utilizar nosso sistema!',
@@ -149,46 +154,58 @@ export class TooltipComponent {
   }
 
   click(x: number, y: number) {
-      const ev = new MouseEvent('click', {
-          'view': window,
-          'bubbles': true,
-          'cancelable': true,
-          'screenX': x,
-          'screenY': y
-      });
+    const ev = new MouseEvent('click', {
+      view: window,
+      bubbles: true,
+      cancelable: true,
+      screenX: x,
+      screenY: y
+    });
 
-      const el = document.elementFromPoint(x, y);
-      if (!el) { return }
-      el.dispatchEvent(ev);
+    const el = document.elementFromPoint(x, y);
+    if (!el) {
+      return;
+    }
+    el.dispatchEvent(ev);
   }
 
+  addTooltipNextTo(
+    div: HTMLDivElement | null,
+    text: string,
+    top: number | null = null,
+    onRight = true
+  ) {
+    if (!div) {
+      return;
+    }
 
-  addTooltipNextTo(div: HTMLDivElement|null, text: string, top: number|null = null, onRight = true) {
-    if (!div) { return }
+    const aproxHeight = 75 + Math.ceil(text.length / 38) * 19;
 
-    const aproxHeight = 75 + Math.ceil(text.length/38)*19;
-
-    const stepTooltip = document.getElementsByClassName('step-tooltip')[0] as HTMLDivElement;
+    const stepTooltip = document.getElementsByClassName(
+      'step-tooltip'
+    )[0] as HTMLDivElement;
     const textDiv = stepTooltip.getElementsByClassName('tooltip-text')[0];
-    if (!textDiv) { return }
+    if (!textDiv) {
+      return;
+    }
     textDiv.innerHTML = text;
 
     let left = div.getBoundingClientRect().left + 15;
     if (onRight) {
       left += div.offsetWidth;
-    }  else {
-      left += div.offsetWidth/2;
+    } else {
+      left += div.offsetWidth / 2;
     }
     stepTooltip.style.left = `${left}px`;
     if (top == null) {
-      const quoteTop = this.quoteCentered ? aproxHeight/2 : aproxHeight/8;
-      top = div.getBoundingClientRect().top + div.offsetHeight/2 - quoteTop;
+      const quoteTop = this.quoteCentered ? aproxHeight / 2 : aproxHeight / 8;
+      top = div.getBoundingClientRect().top + div.offsetHeight / 2 - quoteTop;
     }
     stepTooltip.style.top = `${top}px`;
     this.currentStepTooltipEnabled = true;
   }
 
-  private getLocationOnMap(): HTMLDivElement|undefined {
+  private getLocationOnMap(): HTMLDivElement | undefined {
     const locations = document.getElementsByClassName('custom-pin');
     for (let i = 0; i < locations.length; i++) {
       const pos = locations[i].getBoundingClientRect();
@@ -199,11 +216,13 @@ export class TooltipComponent {
     return;
   }
 
-  private getOpenOverlayedPopupIcon(): HTMLDivElement|undefined {
-    let popupIcon = document.getElementsByClassName('opp-expand-icon opp-open-button !hidden');
-    if (!popupIcon || !popupIcon.length) { 
-      return; 
+  private getOpenOverlayedPopupIcon(): HTMLDivElement | undefined {
+    const popupIcon = document.getElementsByClassName(
+      'opp-expand-icon opp-open-button !hidden'
+    );
+    if (!popupIcon || !popupIcon.length) {
+      return;
     }
-    return popupIcon[0] as HTMLDivElement;;
+    return popupIcon[0] as HTMLDivElement;
   }
 }

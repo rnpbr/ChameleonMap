@@ -74,7 +74,13 @@ import { LanguageService } from './language.service';
     AppRoutingModule,
     TranslateTitlePipe
   ],
-  providers: [ApiService, EventEmitterService, MapDataService, PopupContentService, LanguageService],
+  providers: [
+    ApiService,
+    EventEmitterService,
+    MapDataService,
+    PopupContentService,
+    LanguageService
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule {}

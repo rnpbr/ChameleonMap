@@ -3,20 +3,70 @@
     <div *ngIf="showRotateMessage" class="rotate-device">
       <button class="close-button" (click)="closeMessage()">&times;</button>
       <div class="rotate-animation">
-        <i class="fas fa-mobile-alt"></i> <!-- ícone do celular -->
+        <i class="fas fa-mobile-alt"></i>
+        <!-- ícone do celular -->
       </div>
-      <p>Para uma melhor experiência, por favor gire seu dispositivo para o modo paisagem.</p>
+      <p>
+        Para uma melhor experiência, por favor gire seu dispositivo para o modo
+        paisagem.
+      </p>
     </div>
     <div id="map"></div>
-    <app-menu-chooser *ngIf="hasMenuGroupTabs" id="app-menu-chooser" [linksFeatureOn]="linksFeatureOn" [menugroups]="menugroups" (buttonClicked)="onButtonClicked($event)"></app-menu-chooser>
-    <app-filter-menu id="app-filter-menu" [menugroups]="menugroups" [menus]="menus" [tags]="tags" [kmlShapes]="kmlShapes" [locations]="locations" [selectedTagsMenuId]="defaultMenuId" [selectedMenusByGroup]="selectedMenusByGroup" [currentMenu]="currentMenuGroup" [hasMenuGroupTabs]="hasMenuGroupTabs" [linkGroups]="linksGroup" (menuCliked)="onMenuCliked($event)" (tagRemoval)="onTagRemoval($event)" (tagReactivated)="onTagReactivated($event)" (shapeRemoval)="onShapeRemoval($event)" (shapeReactivated)="onShapeReactivated($event)" (linkRemoval)="onLinkRemoval($event)" (linkReactivated)="onLinkReactivated($event)" (markerFocus)="onMarkerFocus($event)" (menuFocus)="onMenuFocus($event)"></app-filter-menu>
-    <app-links-menu *ngIf="linksFeatureOn" [linkGroups]="linksGroup" [currentMenu]="currentMenuGroup" (linkRemoval)="onLinkRemoval($event)" (linkReactivated)="onLinkReactivated($event)"></app-links-menu>
-    <app-collapser id="app-collapser" [hasTabs]="hasMenuGroupTabs"></app-collapser>
+    <app-menu-chooser
+      *ngIf="hasMenuGroupTabs"
+      id="app-menu-chooser"
+      [linksFeatureOn]="linksFeatureOn"
+      [menugroups]="menugroups"
+      (buttonClicked)="onButtonClicked($event)"
+    ></app-menu-chooser>
+    <app-filter-menu
+      id="app-filter-menu"
+      [menugroups]="menugroups"
+      [menus]="menus"
+      [tags]="tags"
+      [kmlShapes]="kmlShapes"
+      [locations]="locations"
+      [selectedTagsMenuId]="defaultMenuId"
+      [selectedMenusByGroup]="selectedMenusByGroup"
+      [currentMenu]="currentMenuGroup"
+      [hasMenuGroupTabs]="hasMenuGroupTabs"
+      [linkGroups]="linksGroup"
+      (menuCliked)="onMenuCliked($event)"
+      (tagRemoval)="onTagRemoval($event)"
+      (tagReactivated)="onTagReactivated($event)"
+      (shapeRemoval)="onShapeRemoval($event)"
+      (shapeReactivated)="onShapeReactivated($event)"
+      (linkRemoval)="onLinkRemoval($event)"
+      (linkReactivated)="onLinkReactivated($event)"
+      (markerFocus)="onMarkerFocus($event)"
+      (menuFocus)="onMenuFocus($event)"
+    ></app-filter-menu>
+    <app-links-menu
+      *ngIf="linksFeatureOn"
+      [linkGroups]="linksGroup"
+      [currentMenu]="currentMenuGroup"
+      (linkRemoval)="onLinkRemoval($event)"
+      (linkReactivated)="onLinkReactivated($event)"
+    ></app-links-menu>
+    <app-collapser
+      id="app-collapser"
+      [hasTabs]="hasMenuGroupTabs"
+    ></app-collapser>
   </div>
 </div>
-<app-overlayed-popup [locations]="locations" [tags]="tags" [getLocationById]="getLocationById" [getTagById]="getTagById"></app-overlayed-popup>
-<app-help-button [locations]="locations" (howToHelpClickEvent)="showHowToHelpMessage($event)"></app-help-button>
+<app-overlayed-popup
+  [locations]="locations"
+  [tags]="tags"
+  [getLocationById]="getLocationById"
+  [getTagById]="getTagById"
+></app-overlayed-popup>
+<app-help-button
+  [locations]="locations"
+  (howToHelpClickEvent)="showHowToHelpMessage($event)"
+></app-help-button>
 <app-tooltip [map]="map"></app-tooltip>
 <app-footer [footerUrl]="footerUrl"></app-footer>
-<app-language-chooser [languageOptionsList]="languageOptionsList"></app-language-chooser>
+<app-language-chooser
+  [languageOptionsList]="languageOptionsList"
+></app-language-chooser>
 <app-chameleon-button (clicked)="aboutUsButtonClick()"></app-chameleon-button>

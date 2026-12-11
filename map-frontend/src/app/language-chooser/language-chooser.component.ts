@@ -1,4 +1,11 @@
-import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  Output,
+  EventEmitter,
+  ChangeDetectorRef
+} from '@angular/core';
 import { LanguageService } from '../language.service';
 
 @Component({
@@ -6,24 +13,27 @@ import { LanguageService } from '../language.service';
   templateUrl: './language-chooser.component.html',
   styleUrls: ['./language-chooser.component.css']
 })
-
 export class LanguageChooserComponent {
   protected languageList: LanguageOption[] = [
-    {code:"pt", name:"Português"},
-    {code:"en", name:"English"},
-    {code:"es", name:"Español"},
-    {code:"de", name:"Deutsch"},
-    {code:"ko", name:"한국어"}
+    { code: 'pt', name: 'Português' },
+    { code: 'en', name: 'English' },
+    { code: 'es', name: 'Español' },
+    { code: 'de', name: 'Deutsch' },
+    { code: 'ko', name: '한국어' }
   ];
 
   // circle-flags is keyed by country, not language
-  private readonly flagCountryByLanguage: Record<string, string> = { pt: 'br', en: 'us', ko: 'kr' };
-  
+  private readonly flagCountryByLanguage: Record<string, string> = {
+    pt: 'br',
+    en: 'us',
+    ko: 'kr'
+  };
+
   protected isHovering = false;
 
-  @Input() languageOptionsList: Array<string>
+  @Input() languageOptionsList: Array<string>;
 
-  constructor(private languageService: LanguageService){}
+  constructor(private languageService: LanguageService) {}
 
   /**
    * The language chooser only makes sense when the map offers more than one
@@ -36,29 +46,30 @@ export class LanguageChooserComponent {
 
   // Derived from the service so it follows the map's default_content_language
   protected get currentLanguage(): LanguageOption {
-    return this.languageList.find(language => language.code === this.languageService.language) ?? this.languageList[0];
+    return (
+      this.languageList.find(
+        (language) => language.code === this.languageService.language
+      ) ?? this.languageList[0]
+    );
   }
 
-  onMouseEntering(){
+  onMouseEntering() {
     this.isHovering = true;
   }
-  
-  onMouseLeaving(){
+
+  onMouseLeaving() {
     this.isHovering = false;
   }
 
-  getBrowserLanguage(){
+  getBrowserLanguage() {}
+
+  setLanguage(language: LanguageOption) {
+    this.languageService.setLanguage(language);
   }
 
-  setLanguage(language: LanguageOption){
-    this.languageService.setLanguage(language)
-  }
-
-  isCurrentLanguage(language:LanguageOption){
-    if(language.code == this.currentLanguage.code)
-      return true
-    else
-      return false
+  isCurrentLanguage(language: LanguageOption) {
+    if (language.code == this.currentLanguage.code) return true;
+    else return false;
   }
 
   getFlag(language: LanguageOption): string {

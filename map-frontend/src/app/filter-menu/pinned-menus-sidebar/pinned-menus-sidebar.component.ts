@@ -1,9 +1,4 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  Output
-} from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'app-pinned-menus-sidebar',
@@ -54,7 +49,7 @@ export class PinnedMenusSidebarComponent {
   }
 
   unpinAllPinnedMenus() {
-    [...this._pinnedMenus].forEach(menu => {
+    [...this._pinnedMenus].forEach((menu) => {
       this.removePinnedMenu(menu);
       this.unpinMenuEmitter.emit(menu);
     });

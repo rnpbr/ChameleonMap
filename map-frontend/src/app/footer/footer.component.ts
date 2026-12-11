@@ -6,9 +6,7 @@ import { Component, OnInit, Input } from '@angular/core';
   styleUrls: ['./footer.component.css']
 })
 export class FooterComponent {
-
-  constructor() { }
+  constructor() {}
 
   @Input() footerUrl: string;
-
 }

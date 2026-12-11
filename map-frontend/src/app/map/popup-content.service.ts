@@ -13,7 +13,10 @@ export class PopupContentService {
     return `<img src="assets/expand-icon.png" class='opp-open-button opp-open-button-for-tag opp-expand-icon' id='opp-tag-${tagId}'>`;
   }
 
-  buildLocationPopup(locationId: number, popupDto: LocationPopupDto | undefined): string {
+  buildLocationPopup(
+    locationId: number,
+    popupDto: LocationPopupDto | undefined
+  ): string {
     if (!popupDto) {
       return LOCATION_POPUP_HEADER;
     }

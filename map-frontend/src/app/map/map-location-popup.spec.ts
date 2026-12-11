@@ -17,10 +17,10 @@ function createLocation(overrides: Partial<Location> = {}): Location {
       title: 'Site A',
       description_html: 'Desc',
       has_overlay: false,
-      tags: [],
+      tags: []
     },
     interactionsAttached: false,
-    ...overrides,
+    ...overrides
   } as Location;
 }
 
@@ -29,7 +29,10 @@ function ensureLocationPopup(
   popupContent: PopupContentService
 ): string {
   if (!location.popup) {
-    location.popup = popupContent.buildLocationPopup(location.id, location.popupDto);
+    location.popup = popupContent.buildLocationPopup(
+      location.id,
+      location.popupDto
+    );
   }
   return location.popup;
 }

@@ -1,5 +1,6 @@
-.centered-tooltip, .step-tooltip {
-  background-color: rgba(0, 0, 0, 0.8); 
+.centered-tooltip,
+.step-tooltip {
+  background-color: rgba(0, 0, 0, 0.8);
   color: white;
   padding: 10px;
   border-radius: 5px;
@@ -19,7 +20,10 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%); /* Center it both horizontally and vertically */
+  transform: translate(
+    -50%,
+    -50%
+  ); /* Center it both horizontally and vertically */
   width: 300px; /* Fixed width */
 }
 
