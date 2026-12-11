@@ -56,7 +56,6 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: eslint
         run: npm run lint:check
-        continue-on-error: true
       - name: prettier
+        if: success() || failure()
         run: npm run pformat:check
-        continue-on-error: true

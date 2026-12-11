@@ -64,7 +64,6 @@ jobs:
       - run: pip install ruff==0.17.*
       - name: ruff check
         run: ruff check --output-format=github .
-        continue-on-error: true
       - name: ruff format
+        if: success() || failure()
         run: ruff format --check .
-        continue-on-error: true
