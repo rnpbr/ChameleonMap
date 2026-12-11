@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Usage: scripts/test [backend|frontend]   (default: both)
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+target="${1:-all}"
+status=0
+
+run_backend() {
+  echo "==> backend tests"
+  local net="chameleon-test-$$"
+  docker network create "$net" >/dev/null
+  docker run -d --rm --name "$net-db" --network "$net" --network-alias db \
+    -e POSTGRES_DB=chameleon -e POSTGRES_USER=chameleon -e POSTGRES_PASSWORD=chameleon \
+    postgres:17 >/dev/null
+
+  docker run --rm --network "$net" \
+    -v "$PWD/inventory_backend/django:/src:ro" -v chameleon-pip-cache:/root/.cache/pip \
+    -e ENABLE_MULTITENANT=false -e SECRET_KEY=test -e CORS_WHITELIST=http://localhost \
+    -e POSTGRES_DB=chameleon -e POSTGRES_USER=chameleon -e POSTGRES_PASSWORD=chameleon \
+    python:3.11 sh -ec '
+      cp -r /src /w && cd /w
+      pip install -q --root-user-action=ignore -r requirements.txt
+      until python -c "import psycopg2; psycopg2.connect(host=\"db\", user=\"chameleon\", password=\"chameleon\", dbname=\"chameleon\")" 2>/dev/null; do sleep 1; done
+      python manage.py check
+      python manage.py makemigrations administration languages --check --dry-run
+      python manage.py test
+      ENABLE_MULTITENANT=true python manage.py check
+      ENABLE_MULTITENANT=true python manage.py makemigrations clients --check --dry-run
+    ' || status=1
+
+  docker stop "$net-db" >/dev/null
+  docker network rm "$net" >/dev/null
+}
+
+run_frontend() {
+  echo "==> frontend build and tests"
+  docker run --rm \
+    -v "$PWD/map-frontend:/src:ro" -v chameleon-npm-cache:/root/.npm \
+    node:20 sh -ec '
+      apt-get update -qq >/dev/null && apt-get install -y -qq chromium >/dev/null 2>&1
+      mkdir /w && cd /src && tar --exclude=node_modules --exclude=.angular -cf - . | tar -xf - -C /w && cd /w
+      npm install --no-audit --no-fund --silent
+      npm run build
+      export CHROME_BIN="$(which chromium)"
+      echo "const b = require(\"/w/karma.conf.js\"); module.exports = (c) => { b(c); c.set({ customLaunchers: { CH: { base: \"ChromeHeadless\", flags: [\"--no-sandbox\"] } } }); };" > /tmp/karma.js
+      npx ng test --main=src/test-map-behavior.ts --ts-config=tsconfig.map-behavior.spec.json \
+        --include="**/map-behavior.spec.ts" --include="**/popup-content.service.spec.ts" \
+        --include="**/map-location-popup.spec.ts" --karma-config=/tmp/karma.js --watch=false --browsers=CH
+    ' || status=1
+}
+
+case "$target" in
+  backend) run_backend ;;
+  frontend) run_frontend ;;
+  all) run_backend; run_frontend ;;
+  *) echo "usage: scripts/test [backend|frontend]" >&2; exit 2 ;;
+esac
+
+exit $status

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Usage: scripts/lint [--fix]   (without --fix nothing is changed)
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+fix=false
+[ "${1:-}" = "--fix" ] && fix=true
+status=0
+
+echo "==> backend (ruff)"
+if $fix; then
+  docker run --rm -u "$(id -u):$(id -g)" -v "$PWD/inventory_backend/django:/src" -w /src --entrypoint sh \
+    ghcr.io/astral-sh/ruff:0.17-alpine -c 'ruff check --no-cache --fix . ; ruff format --no-cache .' || status=1
+else
+  docker run --rm -v "$PWD/inventory_backend/django:/src:ro" -w /src --entrypoint sh \
+    ghcr.io/astral-sh/ruff:0.17-alpine -c 'ruff check --no-cache .; s=$?; ruff format --no-cache --check . && exit $s' || status=1
+fi
+
+echo "==> frontend (eslint + prettier)"
+if $fix; then
+  scripts_npm='npm run lint; npm run pformat'
+else
+  scripts_npm='npm run -s lint:check; s=$?; npm run -s pformat:check && exit $s'
+fi
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e NPM_CONFIG_UPDATE_NOTIFIER=false \
+  -v "$PWD:/repo" -w /repo node:20 \
+  sh -c "npm install --no-audit --no-fund --silent && { $scripts_npm; }" || status=1
+
+exit $status
