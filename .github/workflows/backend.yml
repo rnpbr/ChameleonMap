@@ -1,0 +1,70 @@
+name: Backend
+
+on:
+  push:
+    paths:
+      - 'inventory_backend/**'
+      - '.github/workflows/backend.yml'
+  pull_request:
+    paths:
+      - 'inventory_backend/**'
+      - '.github/workflows/backend.yml'
+
+defaults:
+  run:
+    working-directory: inventory_backend/django
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: python:3.11
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_DB: chameleon
+          POSTGRES_USER: chameleon
+          POSTGRES_PASSWORD: chameleon
+        options: >-
+          --health-cmd "pg_isready -U chameleon"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ENABLE_MULTITENANT: 'false'
+      SECRET_KEY: ci
+      CORS_WHITELIST: http://localhost
+      POSTGRES_DB: chameleon
+      POSTGRES_USER: chameleon
+      POSTGRES_PASSWORD: chameleon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ hashFiles('inventory_backend/django/requirements.txt') }}
+      - run: pip install -r requirements.txt
+      - run: python manage.py check
+      - run: python manage.py makemigrations administration languages --check --dry-run
+      - run: python manage.py test
+      - name: check (multitenant)
+        run: |
+          python manage.py check
+          python manage.py makemigrations clients --check --dry-run
+        env:
+          ENABLE_MULTITENANT: 'true'
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install ruff==0.17.*
+      - name: ruff check
+        run: ruff check --output-format=github .
+        continue-on-error: true
+      - name: ruff format
+        run: ruff format --check .
+        continue-on-error: true
