@@ -5,49 +5,97 @@ cd "$(dirname "$0")/.."
 
 target="${1:-all}"
 status=0
+rows=()
+notes=()
+
+# Inside the containers, each step prints "@@step <name> <exit code>" when it ends
+STEP_FN='step() { name="$1"; shift; "$@"; echo "@@step $name $?"; }'
+
+# Shows the output live (without the markers) and keeps a copy in $out
+run_container() {
+  out=$("$@" 2>&1 | while IFS= read -r l; do
+    case "$l" in @@step*) ;; *) printf '%s\n' "$l" >&2 ;; esac
+    printf '%s\n' "$l"
+  done)
+}
+
+num() { grep -oE "$1" <<<"$2" | grep -oE '[0-9]+' | head -1; }
+
+# record <service> <out>: one table row per "@@step" marker
+record() {
+  local service="$1" out="$2" name code passed failed mark note ran f e x
+  while read -r _ name code; do
+    passed="-"; failed="-"; mark="✔"; note=""
+    case "$name" in
+      unit-tests)
+        passed="?"; failed="?"
+        ran=$(num 'Ran [0-9]+ tests?' "$out")
+        f=$(num 'failures=[0-9]+' "$out"); e=$(num 'errors=[0-9]+' "$out")
+        if [ -n "$ran" ]; then failed=$(( ${f:-0} + ${e:-0} )); passed=$(( ran - failed )); fi
+        ;;
+      map-behavior)
+        passed="?"; failed="?"
+        x=$(grep -oE 'Executed [0-9]+ of [0-9]+.*' <<<"$out" | tail -1)
+        if [ -n "$x" ]; then
+          passed=$(num 'Executed [0-9]+' "$x"); failed=$(num '[0-9]+ FAILED' "$x")
+          failed=${failed:-0}; passed=$(( passed - failed ))
+        fi
+        ;;
+    esac
+    if [ "$code" != "0" ]; then
+      mark="✖"; status=1
+      case "$failed" in -|\?) note=$(grep -m1 -E 'error TS|Error|ERROR|No changes detected|Migrations for' <<<"$out") ;; esac
+      [ "${#note}" -gt 140 ] && note="${note:0:140}..."
+      [ -n "$note" ] && notes+=("$service $name: $note")
+    fi
+    rows+=("$mark|$service|$name|$passed|$failed")
+  done < <(grep '^@@step ' <<<"$out")
+}
 
 run_backend() {
-  echo "==> backend tests"
+  echo "==> backend"
   local net="chameleon-test-$$"
   docker network create "$net" >/dev/null
   docker run -d --rm --name "$net-db" --network "$net" --network-alias db \
     -e POSTGRES_DB=chameleon -e POSTGRES_USER=chameleon -e POSTGRES_PASSWORD=chameleon \
     postgres:17 >/dev/null
 
-  docker run --rm --network "$net" \
+  run_container docker run --rm --network "$net" \
     -v "$PWD/inventory_backend/django:/src:ro" -v chameleon-pip-cache:/root/.cache/pip \
     -e ENABLE_MULTITENANT=false -e SECRET_KEY=test -e CORS_WHITELIST=http://localhost \
     -e POSTGRES_DB=chameleon -e POSTGRES_USER=chameleon -e POSTGRES_PASSWORD=chameleon \
-    python:3.11 sh -ec '
+    python:3.11 sh -c "$STEP_FN"'
       cp -r /src /w && cd /w
-      pip install -q --root-user-action=ignore -r requirements.txt
+      step setup pip install -q --root-user-action=ignore -r requirements.txt
       until python -c "import psycopg2; psycopg2.connect(host=\"db\", user=\"chameleon\", password=\"chameleon\", dbname=\"chameleon\")" 2>/dev/null; do sleep 1; done
-      python manage.py check
-      python manage.py makemigrations administration languages --check --dry-run
-      python manage.py test
-      ENABLE_MULTITENANT=true python manage.py check
-      ENABLE_MULTITENANT=true python manage.py makemigrations clients --check --dry-run
-    ' || status=1
+      step django-check python manage.py check
+      step migrations python manage.py makemigrations administration languages --check --dry-run
+      step MT-django-check env ENABLE_MULTITENANT=true python manage.py check
+      step MT-migrations env ENABLE_MULTITENANT=true python manage.py makemigrations clients --check --dry-run
+      step unit-tests python manage.py test
+    '
+  record backend "$out"
 
   docker stop "$net-db" >/dev/null
   docker network rm "$net" >/dev/null
 }
 
 run_frontend() {
-  echo "==> frontend build and tests"
-  docker run --rm \
+  echo "==> frontend"
+  run_container docker run --rm \
     -v "$PWD/map-frontend:/src:ro" -v chameleon-npm-cache:/root/.npm \
-    node:20 sh -ec '
+    node:20 sh -c "$STEP_FN"'
       apt-get update -qq >/dev/null && apt-get install -y -qq chromium >/dev/null 2>&1
       mkdir /w && cd /src && tar --exclude=node_modules --exclude=.angular -cf - . | tar -xf - -C /w && cd /w
-      npm install --no-audit --no-fund --silent
-      npm run build
+      step setup npm install --no-audit --no-fund --silent
+      step build npm run build
       export CHROME_BIN="$(which chromium)"
       echo "const b = require(\"/w/karma.conf.js\"); module.exports = (c) => { b(c); c.set({ customLaunchers: { CH: { base: \"ChromeHeadless\", flags: [\"--no-sandbox\"] } } }); };" > /tmp/karma.js
-      npx ng test --main=src/test-map-behavior.ts --ts-config=tsconfig.map-behavior.spec.json \
+      step map-behavior npx ng test --main=src/test-map-behavior.ts --ts-config=tsconfig.map-behavior.spec.json \
         --include="**/map-behavior.spec.ts" --include="**/popup-content.service.spec.ts" \
         --include="**/map-location-popup.spec.ts" --karma-config=/tmp/karma.js --watch=false --browsers=CH
-    ' || status=1
+    '
+  record frontend "$out"
 }
 
 case "$target" in
@@ -56,5 +104,43 @@ case "$target" in
   all) run_backend; run_frontend ;;
   *) echo "usage: scripts/test [backend|frontend]" >&2; exit 2 ;;
 esac
+
+widths=(4 10 17 8 8)
+
+center() {
+  local text="$1" width="$2" len left right
+  len=${#text}
+  case "$text" in ✔|✖) len=1 ;; esac
+  left=$(( (width - len) / 2 ))
+  right=$(( width - len - left ))
+  printf '%*s%s%*s' "$left" '' "$text" "$right" ''
+}
+
+row() {
+  local IFS='|' cells i line="│"
+  read -ra cells <<<"$1"
+  for i in "${!widths[@]}"; do
+    line+="$(center "${cells[$i]}" "${widths[$i]}")│"
+  done
+  echo "$line"
+}
+
+border() {
+  local i line="$1"
+  for i in "${!widths[@]}"; do
+    line+="$(printf '─%.0s' $(seq "${widths[$i]}"))"
+    [ "$i" -lt $(( ${#widths[@]} - 1 )) ] && line+="$2"
+  done
+  echo "$line$3"
+}
+
+echo
+echo "==> Summary"
+border ┌ ┬ ┐
+row "|service|step|passed|failed"
+border ├ ┼ ┤
+for r in ${rows[@]+"${rows[@]}"}; do row "$r"; done
+border └ ┴ ┘
+for n in ${notes[@]+"${notes[@]}"}; do echo "  $n"; done
 
 exit $status
