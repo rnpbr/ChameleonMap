@@ -4,15 +4,9 @@
  *
  **/
 
-import {
-  Component,
-  OnInit,
-  Input,
-  ViewChild,
-  HostListener
-} from '@angular/core';
+import { Component, OnInit, Input, HostListener } from '@angular/core';
 import * as L from 'leaflet';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface TopologyNode {
@@ -85,7 +79,7 @@ export class ATLASComponent implements OnInit {
   @Input() locations: any;
   @Input() tags: any;
   @Input() getLocationById: any;
-  @Input() getTagById: Function;
+  @Input() getTagById: (id: number) => unknown;
 
   constructor(private http: HttpClient) {}
 
@@ -100,7 +94,7 @@ export class ATLASComponent implements OnInit {
   }
 
   @HostListener('window:resize', ['$event'])
-  onResize(event: any) {
+  onResize(_event: any) {
     this.recalculeSizeReferences();
   }
 
@@ -245,7 +239,6 @@ export class ATLASComponent implements OnInit {
       }
     );
 
-    const selfATLAS = this;
     node.node.on('popupclose', () => this.restoreDefaultScreenView());
 
     node.node.addTo(this.topologyMap);
@@ -349,7 +342,6 @@ export class ATLASComponent implements OnInit {
     if (tokens.length < 2 || tokens.length > 3) return;
 
     const nodeName: string = tokens[1];
-    const iconName: string = tokens[2];
     let node: TopologyNode = {} as TopologyNode;
 
     if (this.getNodeByName(nodeName) == null) return;
@@ -380,7 +372,6 @@ export class ATLASComponent implements OnInit {
     const nodeName = tokens[1];
     const popupContentAdition = tokens[2];
     const node = this.getNodeByName(nodeName);
-    const currentPopupContent = node?.node.getPopup()?.getContent();
 
     // if(typeof node?.node.getPopup()?.getContent() !== 'undefined')
     // node?.node.bindPopup(currentPopupContent + '<br>' + popupContentAdition);
@@ -439,7 +430,7 @@ export class ATLASComponent implements OnInit {
 
     if (slice !== null) {
       slice!.nodes.forEach((node, index) => {
-        const highlight: L.Rectangle = new L.Rectangle(
+        new L.Rectangle(
           [
             [
               this.getGeoLatFromVirtualY(node.yPos) - 0.65 * this.nodeGeoSize.y,
@@ -486,39 +477,15 @@ export class ATLASComponent implements OnInit {
     this.restoreCustomizedScreenView();
   }
 
-  private fitViewInstruction(tokens: Array<string>) {}
+  private fitViewInstruction(_tokens: Array<string>) {}
 
   private importInstruction(tokens: Array<string>) {
-    let flags: Array<string> = [];
-
-    [tokens, flags] = this.extractFlags(tokens);
+    [tokens] = this.extractFlags(tokens);
 
     if (tokens.length != 2) return;
 
     // const importationSource = tokens[1];
     const importationSource = tokens[1];
-    let importationAPI = 'kong';
-    let importedElementsType = 'topology';
-
-    flags.forEach((flag) => {
-      switch (flag) {
-        case '--kong':
-          importationAPI = 'kong';
-          break;
-        case '--nodes':
-          importedElementsType = 'nodes';
-          break;
-        case '--links':
-          importedElementsType = 'links';
-          break;
-        case '--popup':
-          importedElementsType = 'popup';
-          break;
-        case '--topology':
-          importedElementsType = 'topology';
-          break;
-      }
-    });
 
     let importedData = '';
     this.getDataFormHttpServer(importationSource).subscribe(
@@ -529,7 +496,7 @@ export class ATLASComponent implements OnInit {
           this.interpreteAtlasScript(script);
         }
       },
-      (error) => {
+      () => {
         console.log("Can't import data from " + importationSource);
       }
     );
@@ -605,16 +572,12 @@ export class ATLASComponent implements OnInit {
         );
         break;
       case 'tag':
-        const tag = this.getTagByName(node.tagName);
-        if (1) {
-          node.node.setIcon(
-            L.divIcon({
-              html: this.getNodeIconFromTag(node),
-              iconSize: [this.nodeScreenSize.x, this.nodeScreenSize.y]
-            })
-          );
-        } else {
-        }
+        node.node.setIcon(
+          L.divIcon({
+            html: this.getNodeIconFromTag(node),
+            iconSize: [this.nodeScreenSize.x, this.nodeScreenSize.y]
+          })
+        );
         break;
       default:
         break;
@@ -855,7 +818,6 @@ export class ATLASComponent implements OnInit {
 
   private getDefaultNodeIcon(node: TopologyNode, color: string): string {
     const style = this.getDefaultIconContainerStyle(color);
-    const styleBorder = this.getDefaultIconContainerBorderStyle();
 
     return `<div><div style="${style}">${this.getNodeTitleStyleConfig(node.name)}</div></div>`;
   }

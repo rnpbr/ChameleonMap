@@ -1,10 +1,4 @@
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  ViewChild
-} from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-links-menu',
@@ -39,7 +33,7 @@ export class LinksMenuComponent {
 
   constructor() {}
 
-  visibilityClick(lg: any, event: any) {
+  visibilityClick(lg: any, _event: any) {
     if (lg.visibility) {
       lg.visibility = false;
       this.removeLinesByLinkGroup(lg);

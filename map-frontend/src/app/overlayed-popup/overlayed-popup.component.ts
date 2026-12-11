@@ -1,13 +1,4 @@
-import {
-  Component,
-  Inject,
-  OnInit,
-  ViewChild,
-  ElementRef,
-  Type,
-  Input,
-  AfterViewChecked
-} from '@angular/core';
+import { Component, ViewChild, ElementRef, Input } from '@angular/core';
 import { SubMapComponent } from '../sub-map/sub-map.component';
 
 @Component({
@@ -150,7 +141,7 @@ export class OverlayedPopupComponent {
 
   public refactorHTMLStringWithQuotes(HTMLstring: string) {
     HTMLstring = HTMLstring.toString();
-    HTMLstring = HTMLstring.replace(/\"/g, '&quot');
+    HTMLstring = HTMLstring.replace(/"/g, '&quot');
     HTMLstring = HTMLstring.replace(/&quot/g, '&quot ');
     HTMLstring = HTMLstring.replace(/\n|\r/g, '');
 

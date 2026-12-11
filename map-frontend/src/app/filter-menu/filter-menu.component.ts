@@ -200,15 +200,13 @@ export class FilterMenuComponent {
   ngOnInit() {
     if (this.eventEmitterService.subsVar == undefined) {
       this.eventEmitterService.subsVar =
-        this.eventEmitterService.invokeFirstComponentFunction.subscribe(
-          (name: string) => {
-            this.menuCollapse();
-          }
-        );
+        this.eventEmitterService.invokeFirstComponentFunction.subscribe(() => {
+          this.menuCollapse();
+        });
     }
   }
 
-  LGVisibilityClick(lg: any, event: any) {
+  LGVisibilityClick(lg: any, _event: any) {
     if (lg.visibility) {
       lg.visibility = false;
       this.removeLinesByLinkGroup(lg);
@@ -498,7 +496,7 @@ export class FilterMenuComponent {
     }
   }
 
-  visibilityClick(tag: any, event: any) {
+  visibilityClick(tag: any, _event: any) {
     if (tag.parent_menu !== this.selectedTagsMenuId) {
       const beforeState = this.selectedTagsMenuId;
       this.selectedTagsMenuId = tag.parent_menu;
@@ -512,7 +510,7 @@ export class FilterMenuComponent {
       this.checkActiveMenuTagsVisibilityStatus(tag.parent_menu);
   }
 
-  kmlVisibilityClick(kmlShape: any, event: any) {
+  kmlVisibilityClick(kmlShape: any, _event: any) {
     kmlShape.visibility = !kmlShape.visibility;
 
     if (kmlShape.parent_menu === this.selectedTagsMenuId) {

@@ -7,7 +7,6 @@ import {
   Input
 } from '@angular/core';
 import * as L from 'leaflet';
-import { LeafletMouseEvent } from 'leaflet';
 import { ATLASComponent } from '../atlas/atlas.component';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 // import { ScrollBar } from 'leaflet-scroll-bar';
@@ -65,8 +64,8 @@ export class SubMapComponent implements OnInit {
   }
 
   public restoreDefaultScreenView(
-    map: L.Map = this.subMap,
-    center: any = this.defaultSubMapCenterCoordinates
+    _map: L.Map = this.subMap,
+    _center: any = this.defaultSubMapCenterCoordinates
   ) {
     // map.setView(center);
     // map.setZoom(10);
@@ -211,7 +210,7 @@ export class SubMapComponent implements OnInit {
   // Change problematics quotes and signal characters for popup HTML insertion
   public getRefactoredHTML(HTMLstring: string) {
     HTMLstring = HTMLstring.toString();
-    HTMLstring = HTMLstring.replace(/\"/g, '&quot');
+    HTMLstring = HTMLstring.replace(/"/g, '&quot');
     HTMLstring = HTMLstring.replace(/&quot/g, '&quot ');
     HTMLstring = HTMLstring.replace(/\n|\r/g, '');
 
@@ -348,12 +347,12 @@ export class SubMapComponent implements OnInit {
   }
 
   @HostListener('mouseup', ['$event'])
-  onMouseUp(e: any) {
+  onMouseUp(_e: any) {
     // console.log('mouseup')
   }
 
   @HostListener('release', ['$event'])
-  onMouseRelease(e: any) {
+  onMouseRelease(_e: any) {
     // console.log('release')
   }
 

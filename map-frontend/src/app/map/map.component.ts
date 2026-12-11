@@ -1,20 +1,10 @@
-import {
-  Component,
-  OnInit,
-  Input,
-  AfterViewInit,
-  AfterViewChecked,
-  EventEmitter,
-  ViewChild,
-  HostListener
-} from '@angular/core';
+import { Component, OnInit, ViewChild, HostListener } from '@angular/core';
 
 import * as L from 'leaflet';
 import 'leaflet-responsive-popup';
 import '@elfalem/leaflet-curve';
 import { OverlayedPopupComponent } from '../overlayed-popup/overlayed-popup.component';
 import { TooltipComponent } from '../tooltip/tooltip.component';
-import { ChameleonButtonComponent } from '../chameleon-button/chameleon-button.component';
 import { createMapLoadProfiler, MapLoadProfiler } from './map-load-profiler';
 import { MapDataService, MapDataStore } from './map-data.service';
 import { PopupContentService } from './popup-content.service';
@@ -335,13 +325,13 @@ export class MapComponent implements OnInit {
     });
 
     this.kmlLayers[storedKml.id] = geoJsonLayer;
-    this.queueKmlTooltipAttach(storedKml, geoJsonLayer);
+    this.queueKmlTooltipAttach(storedKml);
     if (this.shouldLoadKML(storedKml)) {
       this.kmlLayers[storedKml.id].addTo(this.map);
     }
   }
 
-  private queueKmlTooltipAttach(storedKml: any, geoJsonLayer: L.GeoJSON) {
+  private queueKmlTooltipAttach(storedKml: any) {
     this.pendingKmlTooltipAttaches.push(() => {
       const layer = this.kmlLayers[storedKml.id] as L.GeoJSON | undefined;
       if (!layer) {
@@ -952,8 +942,9 @@ export class MapComponent implements OnInit {
     const size = '16px';
     const border = '0.1px solid #5c5c5c';
 
+    let markerHtmlStyles = '';
     if (colors.length === 1) {
-      var markerHtmlStyles = `
+      markerHtmlStyles = `
       background-color: ${colors[0]};
       width: ${size};
       height: ${size};
@@ -999,7 +990,7 @@ export class MapComponent implements OnInit {
         )
         .join(' ' + (100 - basePercentage - increaseBorders).toString() + '%');
 
-      var markerHtmlStyles = `
+      markerHtmlStyles = `
       background-image: linear-gradient(${gradient});
       width: ${size};
       height: ${size};
@@ -1011,9 +1002,6 @@ export class MapComponent implements OnInit {
       transform: rotate(45deg);
       border: 0.1px solid #5c5c5c`;
     }
-
-    const style =
-      'style="height: 11px; width: 11px; background-color: white; border-radius: 50%; display: flex; margin-left: 20%; margin-top: 20%;"';
 
     const icon = L.divIcon({
       className: 'custom-pin',
