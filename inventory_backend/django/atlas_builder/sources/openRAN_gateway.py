@@ -3,7 +3,7 @@ import os
 
 import requests
 
-from .atlasmock import *
+from atlas_builder.sources.atlasmock import onosLinksMock
 
 GATEWAY_BASE_URL = os.environ.get("GATEWAY_BASE_URL")
 

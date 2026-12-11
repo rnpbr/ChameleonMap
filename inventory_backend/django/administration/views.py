@@ -2,8 +2,29 @@ from rest_framework import viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import *
-from .serializers import *
+from administration.models import (
+    Kml_shape,
+    Link,
+    Links_group,
+    Location,
+    Map_configuration,
+    Menu,
+    MenuGroup,
+    NameTranslation,
+    Tag,
+    Tag_relationship,
+)
+from administration.serializers import (
+    Kml_shapeSerializer,
+    Links_groupSerializer,
+    LinkSerializer,
+    LocationSerializer,
+    Map_configurationSerializer,
+    MenuGroupSerializer,
+    MenuSerializer,
+    Tag_relationshipSerializer,
+    TagSerializer,
+)
 
 
 class ReadOnlyViewSet(viewsets.ReadOnlyModelViewSet):

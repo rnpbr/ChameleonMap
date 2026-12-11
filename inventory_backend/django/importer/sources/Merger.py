@@ -2,8 +2,23 @@ import json
 
 from django.core import serializers
 
-from administration.models import *
-from importer.models import *
+from administration.models import Link, Links_group, Location, Menu, MenuGroup, Tag
+from importer.models import (
+    EditedLinksGroupsType,
+    EditedLinksType,
+    EditedLocationsType,
+    EditedMenuGroupsType,
+    EditedMenusType,
+    EditedTagsType,
+    LinksGroupsType,
+    LinksType,
+    LocationsType,
+    MapDataDiff,
+    MenuGroupsType,
+    MenusType,
+    StoredDataType,
+    TagsType,
+)
 
 
 # Serialize from query object to python object

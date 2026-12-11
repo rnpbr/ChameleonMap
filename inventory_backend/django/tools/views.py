@@ -3,11 +3,22 @@ import os
 import re
 
 import requests
+from django.contrib.contenttypes.models import ContentType
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
 from administration.map_data.cache import invalidate_map_data_cache
-from administration.models import *
+from administration.models import (
+    Kml_shape,
+    Link,
+    Links_group,
+    Location,
+    Map_configuration,
+    Menu,
+    MenuGroup,
+    NameTranslation,
+    Tag,
+)
 
 TRANSLATOR_URL = os.environ.get("TRANSLATOR_URL", "http://translator:5005/translate")
 TRANSLATABLE_MODELS = [Menu, MenuGroup, Tag, Links_group, Link, Location, Kml_shape]

@@ -1,7 +1,9 @@
 from django.contrib import admin
 from django.contrib.contenttypes.admin import GenericTabularInline
+from django.contrib.contenttypes.models import ContentType
 
-from administration.models import *
+from administration.language_codes import LanguageCode
+from administration.models import Map_configuration, NameTranslation, Tag_relationship
 
 
 class Tag_relationshipInline(admin.TabularInline):

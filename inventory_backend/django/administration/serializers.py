@@ -1,6 +1,18 @@
+from django.contrib.contenttypes.models import ContentType
 from rest_framework import serializers
 
-from .models import *
+from administration.models import (
+    Kml_shape,
+    Link,
+    Links_group,
+    Location,
+    Map_configuration,
+    Menu,
+    MenuGroup,
+    NameTranslation,
+    Tag,
+    Tag_relationship,
+)
 
 
 class TranslatableTitleElement:

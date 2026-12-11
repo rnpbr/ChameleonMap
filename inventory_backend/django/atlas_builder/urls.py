@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import *
+from atlas_builder.views import getAtlasFromOpenRANGateway
 
 urlpatterns = [
     path("openran/", getAtlasFromOpenRANGateway),

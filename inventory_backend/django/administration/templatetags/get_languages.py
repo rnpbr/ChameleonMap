@@ -1,6 +1,6 @@
 from django import template
 
-from administration.language_codes import *
+from administration.language_codes import LanguageCode
 
 register = template.Library()
 

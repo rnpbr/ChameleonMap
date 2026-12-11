@@ -5,7 +5,18 @@ from rest_framework import routers
 
 from administration.admin import tenant_admin_site
 from administration.map_data.views import MapDataAPIView
-from administration.views import *
+from administration.views import (
+    Kml_shapeViewSet,
+    Links_groupViewSet,
+    LinkViewSet,
+    ListLanguageOptions,
+    LocationViewSet,
+    Map_configurationViewSet,
+    MenuGroupViewSet,
+    MenuViewSet,
+    Tag_relationshipViewSet,
+    TagViewSet,
+)
 from utils.password_reset_urls import password_reset_patterns
 
 router = routers.DefaultRouter()
