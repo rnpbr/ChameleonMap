@@ -31,10 +31,16 @@ parse_eslint()      {
   w=$(grep -oE 'and [0-9]+ warnings? potentially' <<<"$out" | grep -oE '[0-9]+')
   fixable=$(( ${e:-0} + ${w:-0} ))
 }
+# Prettier skips its summary line on syntax errors, so count the listed files instead
 parse_prettier()    {
-  total=$(num 'found in [0-9]+ files')
-  grep -q 'found in the above file' <<<"$out" && total=1
-  fixable=$total
+  local unformatted errors line
+  unformatted=$(grep -E '^\[warn\] ' <<<"$out" | grep -vc 'Code style issues')
+  errors=$(grep -E '^\[error\] [^ ]+: [A-Za-z]*Error' <<<"$out")
+  total=$(( unformatted + $(grep -c . <<<"$errors") ))
+  fixable=$unformatted
+  while IFS= read -r line; do
+    [ -n "$line" ] && notes+=("prettier: ${line#\[error\] }")
+  done <<<"$errors"
 }
 
 # check <service> <tool> <parser> <command...>: shows the output live and records counts
