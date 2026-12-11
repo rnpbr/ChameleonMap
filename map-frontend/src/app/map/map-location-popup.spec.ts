@@ -21,7 +21,7 @@ function createLocation(overrides: Partial<Location> = {}): Location {
     },
     interactionsAttached: false,
     ...overrides,
-  };
+  } as Location;
 }
 
 function ensureLocationPopup(
@@ -57,7 +57,7 @@ describe('lazy location popup attach', () => {
 
     expect(html).toContain('Site A');
     expect(location.popup).toBe(html);
-  },
+  });
 
   it('attachLocationInteractions is idempotent', () => {
     const location = createLocation();
