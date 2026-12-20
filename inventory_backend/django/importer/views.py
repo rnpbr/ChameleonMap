@@ -1,6 +1,7 @@
 import io
 import zipfile
 
+from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import render
 from django.utils.translation import gettext as _
 
@@ -10,10 +11,12 @@ from .sources.CSV import Detector, Validator, Translator as CSVTranslator
 from .sources.xlsx_to_csv_streams import expand_xlsx_upload
 
 
+@staff_member_required
 def index(request):
     return netbox(request)
 
 
+@staff_member_required
 def netbox(request):
     request.session['importedData'] = None
 
@@ -28,6 +31,7 @@ def netbox(request):
         return render(request, 'importer/applied_changes.html',
                       _admin_context(request, 'Import Results', {'status': status}))
 
+@staff_member_required
 def replace(request):
     replaceStatus = Replacer.execute(request)
     return render(request, 'importer/applied_changes.html',
@@ -82,6 +86,7 @@ def _csv_upload_context(request, extra=None):
     return _admin_context(request, 'Import map data', extra)
 
 
+@staff_member_required
 def csv_upload(request):
     if request.method == 'GET':
         return render(request, 'importer/csv_upload.html', _csv_upload_context(request))
