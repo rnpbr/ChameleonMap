@@ -324,7 +324,7 @@ def createMapDataDiff(menuGroupsDiff, menusDiff, locationsDiff, tagsDiff, linksG
     return diff_map
 
 
-def run(mapData):
+def run(mapData, removable):
     storedData = StoredDataType()
     menuGroupsDiff = MapDataDiff()
     menusDiff = MapDataDiff()
@@ -342,5 +342,17 @@ def run(mapData):
     storedData, tagsDiff = filterTags(mapData, storedData, tagsDiff)
     storedData, linksGroupsDiff = filterLinksGroups(mapData, storedData, linksGroupsDiff)
     storedData, linksDiff = filterLinks(mapData, storedData, linksDiff)
+
+    diffs = {
+        "MenuGroups": menuGroupsDiff,
+        "Menus": menusDiff,
+        "Locations": locationsDiff,
+        "Tags": tagsDiff,
+        "LinksGroups": linksGroupsDiff,
+        "Links": linksDiff,
+    }
+    for key, diff in diffs.items():
+        if key not in removable:
+            diff.removed = []
 
     return createMapDataDiff(menuGroupsDiff, menusDiff, locationsDiff, tagsDiff, linksGroupsDiff, linksDiff)

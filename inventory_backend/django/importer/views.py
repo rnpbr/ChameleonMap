@@ -11,6 +11,12 @@ from .sources.CSV import Translator as CSVTranslator
 from .sources.InfraDPDI import Requester, Translator
 from .sources.xlsx_to_csv_streams import expand_xlsx_upload
 
+CSV_REMOVABLE = {
+    "locations": ("Locations",),
+    "tags": ("MenuGroups", "Menus", "Tags"),
+    "links": ("LinksGroups", "Links"),
+}
+
 
 @staff_member_required
 def index(request):
@@ -21,7 +27,7 @@ def index(request):
 def netbox(request):
     request.session["importedData"] = None
 
-    MapData_diff = Merger.run(Translator.run(Requester.get()))
+    MapData_diff = Merger.run(Translator.run(Requester.get()), {"Menus", "Locations", "Tags"})
 
     if MapData_diff:
         request.session["importedData"] = MapData_diff
@@ -145,7 +151,10 @@ def csv_upload(request):
     # --- Translate → Merge → Diff ---
     try:
         mapData = CSVTranslator.run(detected_files)
-        MapData_diff = Merger.run(mapData)
+        removable = set()
+        for file_type in detected_files:
+            removable.update(CSV_REMOVABLE.get(file_type, ()))
+        MapData_diff = Merger.run(mapData, removable)
     except Exception as e:
         return render(
             request,
