@@ -12,7 +12,10 @@ export class LocationDetailComponent implements OnInit, OnDestroy {
 
   private error: any;
 
-  constructor(private route: ActivatedRoute, private api: ApiService) {}
+  constructor(
+    private route: ActivatedRoute,
+    private api: ApiService
+  ) {}
 
   ngOnInit() {
     this.idSubscriber = this.route.params.subscribe((params) => {

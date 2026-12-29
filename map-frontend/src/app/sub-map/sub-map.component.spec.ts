@@ -8,9 +8,8 @@ describe('SubMapComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SubMapComponent ]
-    })
-    .compileComponents();
+      declarations: [SubMapComponent]
+    }).compileComponents();
   });
 
   beforeEach(() => {

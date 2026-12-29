@@ -11,7 +11,10 @@ export class TagDetailComponent implements OnInit, OnDestroy {
   private idSubscriber: any;
   private error: any;
 
-  constructor(private route: ActivatedRoute, private api: ApiService) {}
+  constructor(
+    private route: ActivatedRoute,
+    private api: ApiService
+  ) {}
 
   ngOnInit() {
     this.idSubscriber = this.route.params.subscribe((params) => {

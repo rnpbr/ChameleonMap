@@ -1,25 +1,18 @@
-import {
-  Component,
-  OnInit,
-  Input,
-  AfterViewInit,
-  AfterViewChecked,
-  EventEmitter,
-  ViewChild,
-  HostListener
-} from '@angular/core';
+import { Component, OnInit, ViewChild, HostListener } from '@angular/core';
 
 import * as L from 'leaflet';
 import 'leaflet-responsive-popup';
 import '@elfalem/leaflet-curve';
 import { OverlayedPopupComponent } from '../overlayed-popup/overlayed-popup.component';
 import { TooltipComponent } from '../tooltip/tooltip.component';
-import { ChameleonButtonComponent } from '../chameleon-button/chameleon-button.component';
 import { createMapLoadProfiler, MapLoadProfiler } from './map-load-profiler';
 import { MapDataService, MapDataStore } from './map-data.service';
 import { PopupContentService } from './popup-content.service';
 import { LanguageService } from '../language.service';
-import { runBatchedWork, BatchSchedulerHandle } from './map-interaction-scheduler';
+import {
+  runBatchedWork,
+  BatchSchedulerHandle
+} from './map-interaction-scheduler';
 import {
   buildEntityIndex,
   isAnyClusterActive,
@@ -69,10 +62,10 @@ export class MapComponent implements OnInit {
   }
   public defaultMenuId: number;
 
-  public footerUrl = ""
+  public footerUrl = '';
   public linksFeatureOn = false;
   showRotateMessage = false;
-  
+
   get hasMenuGroupTabs() {
     if (!this._menugroups) return false;
     const tabsLength = this._menugroups.length;
@@ -101,7 +94,7 @@ export class MapComponent implements OnInit {
 
   @HostListener('document:click', ['$event'])
   clickout(event: any) {
-    if (event.target.classList.contains("opp-open-button")) {
+    if (event.target.classList.contains('opp-open-button')) {
       this.overlayedPopup.activate(event.target);
     }
   }
@@ -181,13 +174,13 @@ export class MapComponent implements OnInit {
   set kmlShapes(value) {
     this._kmlShapes = value;
   }
-   
+
   get languageOptionsList() {
     return this._languageOptionsList;
   }
   set languageOptionsList(value) {
     this._languageOptionsList = value;
-  }   
+  }
 
   constructor(
     private mapDataService: MapDataService,
@@ -203,7 +196,11 @@ export class MapComponent implements OnInit {
     this.mapDataService.load().subscribe({
       next: (store) => {
         this.loadProfiler.endMark('map.load.mapData.end');
-        this.loadProfiler.measure('map.load.mapData', 'map.load.mapData.start', 'map.load.mapData.end');
+        this.loadProfiler.measure(
+          'map.load.mapData',
+          'map.load.mapData.start',
+          'map.load.mapData.end'
+        );
         this.hydrateFromStore(store);
         this.initializeMap();
       },
@@ -231,9 +228,11 @@ export class MapComponent implements OnInit {
         defaultMenuSet = true;
       }
     });
-        
+
     this.menugroups.forEach((menuGroup) => {
-      const firstMenuInsideGroup = this.menus.find((menu) => menu.group === menuGroup.id);
+      const firstMenuInsideGroup = this.menus.find(
+        (menu) => menu.group === menuGroup.id
+      );
       if (firstMenuInsideGroup) {
         this.selectedMenusByGroup[menuGroup.name] = firstMenuInsideGroup.id;
       }
@@ -248,7 +247,9 @@ export class MapComponent implements OnInit {
     this.kmlShapes = store.kmlLayers;
     this.languageOptionsList = store.languageOptionsList;
     if (this.mapSettings.default_content_language) {
-      this.languageService.setLanguage(this.mapSettings.default_content_language);
+      this.languageService.setLanguage(
+        this.mapSettings.default_content_language
+      );
     }
   }
 
@@ -296,7 +297,7 @@ export class MapComponent implements OnInit {
       }
     });
   }
-  
+
   private createAndAddGeoJsonLayer(storedKml: any, geoJsonData: any) {
     storedKml.currentColor = storedKml.links_color;
     storedKml.visibility = true;
@@ -324,13 +325,13 @@ export class MapComponent implements OnInit {
     });
 
     this.kmlLayers[storedKml.id] = geoJsonLayer;
-    this.queueKmlTooltipAttach(storedKml, geoJsonLayer);
+    this.queueKmlTooltipAttach(storedKml);
     if (this.shouldLoadKML(storedKml)) {
       this.kmlLayers[storedKml.id].addTo(this.map);
     }
   }
 
-  private queueKmlTooltipAttach(storedKml: any, geoJsonLayer: L.GeoJSON) {
+  private queueKmlTooltipAttach(storedKml: any) {
     this.pendingKmlTooltipAttaches.push(() => {
       const layer = this.kmlLayers[storedKml.id] as L.GeoJSON | undefined;
       if (!layer) {
@@ -357,22 +358,30 @@ export class MapComponent implements OnInit {
   }
 
   private shouldLoadKML(kmlShape: KmlLayerDto): boolean {
-    let parent_menu = this.getMenuById(kmlShape.parent_menu)
+    const parent_menu = this.getMenuById(kmlShape.parent_menu);
     if (!parent_menu) {
       return false;
     }
-    let inCurrentMenu = parent_menu.id === this.selectedMenu;
-    let menu_group = this.getMenuGroup(parent_menu.group);
+    const inCurrentMenu = parent_menu.id === this.selectedMenu;
+    const menu_group = this.getMenuGroup(parent_menu.group);
     if (!menu_group) {
       return false;
     }
-    let inCurrentMenuGroup = menu_group.name == this.currentMenuGroup;
-    let shouldLoadSimultaneously = !inCurrentMenuGroup && this.isMenuSimultaneousAndSelectedInItsMenuGroup(parent_menu.id, menu_group);
-    let isKmlShapeMenuPinned = parent_menu.pinned;
+    const inCurrentMenuGroup = menu_group.name == this.currentMenuGroup;
+    const shouldLoadSimultaneously =
+      !inCurrentMenuGroup &&
+      this.isMenuSimultaneousAndSelectedInItsMenuGroup(
+        parent_menu.id,
+        menu_group
+      );
+    const isKmlShapeMenuPinned = parent_menu.pinned;
     return inCurrentMenu || shouldLoadSimultaneously || isKmlShapeMenuPinned;
   }
 
-  private isMenuSimultaneousAndSelectedInItsMenuGroup(menu_id: number, menu_group: MenuGroup | undefined = undefined) {
+  private isMenuSimultaneousAndSelectedInItsMenuGroup(
+    menu_id: number,
+    menu_group: MenuGroup | undefined = undefined
+  ) {
     return isMenuSimultaneousAndSelected(
       menu_id,
       buildEntityIndex(this.menus ?? []),
@@ -621,7 +630,7 @@ export class MapComponent implements OnInit {
 
     this.footerUrl = this.mapSetting.footer_file;
 
-    let mapName = "ChameleonMap"
+    let mapName = 'ChameleonMap';
     if (this.mapSetting && this.mapSetting.map_name) {
       mapName = this.mapSetting.map_name;
     }
@@ -672,12 +681,12 @@ export class MapComponent implements OnInit {
 
   private insertMarkersByMenu(selectedTagsMenuId: number, reset: boolean) {
     if (!this._locations || !this._tags) {
-      return
+      return;
     }
-    let selectedMenu = this.getMenuById(this.selectedMenu);
+    const selectedMenu = this.getMenuById(this.selectedMenu);
 
     if (!selectedMenu) {
-      return
+      return;
     }
 
     if (reset) {
@@ -731,7 +740,7 @@ export class MapComponent implements OnInit {
                 if (reset) {
                   this.insertLocationOnMap(location, tag.currentColor);
                 } else if (selectedTagsMenuId === tag.parent_menu) {
-                    this.insertLocationOnMap(location, tag.currentColor);
+                  this.insertLocationOnMap(location, tag.currentColor);
                 }
               }
             }
@@ -755,10 +764,9 @@ export class MapComponent implements OnInit {
   }
 
   private insertKmlShapes() {
-    this._kmlShapes.forEach(shape => {
+    this._kmlShapes.forEach((shape) => {
       if (this.shouldLoadKML(shape)) {
-        if (shape.visibility)
-          this.insertKmlLayer(shape.id);
+        if (shape.visibility) this.insertKmlLayer(shape.id);
       } else {
         this.removeKmlLayer(shape.id);
       }
@@ -832,7 +840,9 @@ export class MapComponent implements OnInit {
     if (color != '') {
       location.activeColors.push(color);
     }
-    location.locationMarker.setIcon(this.generatePinIcon(location.activeColors));
+    location.locationMarker.setIcon(
+      this.generatePinIcon(location.activeColors)
+    );
     if (location.interactionsAttached && location.locationMarker._popup) {
       this.ensureLocationPopup(location);
       location.popup += '</div>';
@@ -866,7 +876,11 @@ export class MapComponent implements OnInit {
   }
 
   private attachLocationInteractions(location: Location) {
-    if (location.interactionsAttached || !location.onMap || !location.locationMarker) {
+    if (
+      location.interactionsAttached ||
+      !location.onMap ||
+      !location.locationMarker
+    ) {
       return;
     }
 
@@ -877,12 +891,10 @@ export class MapComponent implements OnInit {
       closeButton: false
     }).setContent(popupHtml);
 
-    location.locationMarker
-      .bindPopup(pop)
-      .bindTooltip(location.name, {
-        offset: L.point(-3, -18),
-        direction: 'top'
-      });
+    location.locationMarker.bindPopup(pop).bindTooltip(location.name, {
+      offset: L.point(-3, -18),
+      direction: 'top'
+    });
 
     this.addHoverFunction(location.locationMarker);
     location.interactionsAttached = true;
@@ -908,14 +920,14 @@ export class MapComponent implements OnInit {
   }
 
   private insertTagOnPopup(tag: Tag, location: Location) {
-    const tagOverlayButton = tag.overlayed_popup_content && tag.overlayed_popup_content != null
-      ? this.popupContent.getTagOverlayButton(tag.id)
-      : '';
+    const tagOverlayButton =
+      tag.overlayed_popup_content && tag.overlayed_popup_content != null
+        ? this.popupContent.getTagOverlayButton(tag.id)
+        : '';
 
     if (tag.description) {
       this.ensureLocationPopup(location);
-      location.popup +=
-        `
+      location.popup += `
       <div class="tag-popup-${tag.id}">
         <h3 class="popup-subtitle">
           ${tag.name} ${tagOverlayButton}
@@ -930,8 +942,9 @@ export class MapComponent implements OnInit {
     const size = '16px';
     const border = '0.1px solid #5c5c5c';
 
+    let markerHtmlStyles = '';
     if (colors.length === 1) {
-      var markerHtmlStyles = `
+      markerHtmlStyles = `
       background-color: ${colors[0]};
       width: ${size};
       height: ${size};
@@ -972,12 +985,12 @@ export class MapComponent implements OnInit {
       gradient = gradient
         .split(
           ' ' +
-          (basePercentage * colors.length - basePercentage).toString() +
-          '%'
+            (basePercentage * colors.length - basePercentage).toString() +
+            '%'
         )
         .join(' ' + (100 - basePercentage - increaseBorders).toString() + '%');
 
-      var markerHtmlStyles = `
+      markerHtmlStyles = `
       background-image: linear-gradient(${gradient});
       width: ${size};
       height: ${size};
@@ -990,14 +1003,12 @@ export class MapComponent implements OnInit {
       border: 0.1px solid #5c5c5c`;
     }
 
-    var style = 'style="height: 11px; width: 11px; background-color: white; border-radius: 50%; display: flex; margin-left: 20%; margin-top: 20%;"'
-
     const icon = L.divIcon({
       className: 'custom-pin',
       html: `<span style="${markerHtmlStyles}"><span ></span></span>`
     });
 
-    return icon; 
+    return icon;
   }
 
   private getMaxLocationId() {
@@ -1033,9 +1044,7 @@ export class MapComponent implements OnInit {
   private getMaxTagId() {
     let maxTagId = 0;
 
-    for (const tag of this._tags)
-      if (tag.id > maxTagId)
-        maxTagId = tag.id;
+    for (const tag of this._tags) if (tag.id > maxTagId) maxTagId = tag.id;
 
     return maxTagId;
   }
@@ -1049,11 +1058,11 @@ export class MapComponent implements OnInit {
     return null;
   }
 
-  private setMenuVisibleNameById(newName:string, menuId: number) {
-    let lengthOfMenus = this._menus.length
-    for(let localIndex = 0 ; localIndex < lengthOfMenus; localIndex++) {
+  private setMenuVisibleNameById(newName: string, menuId: number) {
+    const lengthOfMenus = this._menus.length;
+    for (let localIndex = 0; localIndex < lengthOfMenus; localIndex++) {
       if (this._menus[localIndex].id === menuId) {
-        this._menus[localIndex].visibleName = newName
+        this._menus[localIndex].visibleName = newName;
         return true;
       }
     }
@@ -1098,7 +1107,12 @@ export class MapComponent implements OnInit {
         const elementLinksGroup = this.getLinksGroupById(link.links_group);
         if (!elementLinksGroup) continue;
         if (!elementLinksGroup.onMap || !elementLinksGroup.visibility) continue;
-        if (link.links_group == lg.id || this.isMenuSimultaneousAndSelectedInItsMenuGroup(elementLinksGroup.parent_menu)) {
+        if (
+          link.links_group == lg.id ||
+          this.isMenuSimultaneousAndSelectedInItsMenuGroup(
+            elementLinksGroup.parent_menu
+          )
+        ) {
           const loc1 = this.getLocationById(link.location_1);
           const loc2 = this.getLocationById(link.location_2);
           if (loc1 && loc2 && loc1.onMap && loc2.onMap && link.line != null) {
@@ -1218,7 +1232,6 @@ export class MapComponent implements OnInit {
     }
   }
 
-
   private removeKmlLayer(kmlID: number) {
     const layer = this.kmlLayers[kmlID];
     if (layer) {
@@ -1263,7 +1276,7 @@ export class MapComponent implements OnInit {
     }
 
     this.insertMarkersByMenu(menuId, true);
-    this.menus.forEach(currentMenu => {
+    this.menus.forEach((currentMenu) => {
       if (currentMenu.id != menuId && currentMenu.pinned) {
         this.insertMarkersByMenu(currentMenu.id, false);
       }
@@ -1335,7 +1348,9 @@ export class MapComponent implements OnInit {
     }
 
     const bounds = L.latLngBounds([]);
-    locations.forEach((location) => bounds.extend([location.latitude, location.longitude]));
+    locations.forEach((location) =>
+      bounds.extend([location.latitude, location.longitude])
+    );
     kmlBounds.forEach((kmlBound) => bounds.extend(kmlBound));
 
     this.flyToBoundsWithPadding(bounds);
@@ -1395,12 +1410,16 @@ export class MapComponent implements OnInit {
 
     (this._tags ?? []).forEach((tag) => {
       if (tag.parent_menu !== menu.id) return;
-      this.resolveTagLocations(tag).forEach((location) => locationsById.set(location.id, location));
+      this.resolveTagLocations(tag).forEach((location) =>
+        locationsById.set(location.id, location)
+      );
     });
 
     (this._linksGroup ?? []).forEach((linkGroup) => {
       if (linkGroup.parent_menu !== menu.id) return;
-      this.resolveLinkGroupLocations(linkGroup).forEach((location) => locationsById.set(location.id, location));
+      this.resolveLinkGroupLocations(linkGroup).forEach((location) =>
+        locationsById.set(location.id, location)
+      );
     });
 
     return Array.from(locationsById.values());
@@ -1429,7 +1448,8 @@ export class MapComponent implements OnInit {
    */
   private focusMapOnSingleLocation(location: Location) {
     const zoom = MapComponent.FOCUS_ZOOM;
-    const leftPadding = this.getFilterMenuOverlapWidth() + MapComponent.FOCUS_PADDING;
+    const leftPadding =
+      this.getFilterMenuOverlapWidth() + MapComponent.FOCUS_PADDING;
     const targetPoint = this.map
       .project([location.latitude, location.longitude], zoom)
       .subtract([leftPadding / 2, 0]);
@@ -1441,10 +1461,14 @@ export class MapComponent implements OnInit {
   private flyToBoundsWithPadding(bounds: L.LatLngBounds) {
     if (!bounds.isValid()) return;
 
-    const leftPadding = this.getFilterMenuOverlapWidth() + MapComponent.FOCUS_PADDING;
+    const leftPadding =
+      this.getFilterMenuOverlapWidth() + MapComponent.FOCUS_PADDING;
     this.map.flyToBounds(bounds, {
       paddingTopLeft: [leftPadding, MapComponent.FOCUS_PADDING],
-      paddingBottomRight: [MapComponent.FOCUS_PADDING, MapComponent.FOCUS_PADDING],
+      paddingBottomRight: [
+        MapComponent.FOCUS_PADDING,
+        MapComponent.FOCUS_PADDING
+      ],
       maxZoom: MapComponent.FOCUS_ZOOM
     });
   }
@@ -1459,13 +1483,18 @@ export class MapComponent implements OnInit {
     }
 
     const bounds = L.latLngBounds(
-      locations.map((location): L.LatLngTuple => [location.latitude, location.longitude])
+      locations.map((location): L.LatLngTuple => [
+        location.latitude,
+        location.longitude
+      ])
     );
     this.flyToBoundsWithPadding(bounds);
   }
 
   private getFilterMenuOverlapWidth(): number {
-    const filterMenuPanel = document.querySelector('#app-filter-menu .scrollbar-box') as HTMLElement;
+    const filterMenuPanel = document.querySelector(
+      '#app-filter-menu .scrollbar-box'
+    ) as HTMLElement;
     const mapContainer = document.getElementById('map');
     if (!filterMenuPanel || !mapContainer) return 0;
 
@@ -1477,12 +1506,13 @@ export class MapComponent implements OnInit {
   }
 
   public showHowToHelpMessage(id: number) {
-    this.overlayedPopup.activateByLocation(this.getLocationById(id))
+    this.overlayedPopup.activateByLocation(this.getLocationById(id));
   }
 
   private checkOrientation() {
     // Consider portrait mode as orientation 0 or 180
-    this.showRotateMessage = window.orientation === 0 || window.orientation === 180;
+    this.showRotateMessage =
+      window.orientation === 0 || window.orientation === 180;
   }
 
   closeMessage() {
@@ -1490,7 +1520,7 @@ export class MapComponent implements OnInit {
   }
 
   public aboutUsButtonClick() {
-    let popupContent: string =  `
+    const popupContent: string = `
       <div style="
         position: relative;
         font-family: Arial, sans-serif;
@@ -1550,9 +1580,12 @@ export class MapComponent implements OnInit {
           </p>
         </footer>
       </div>
-    `
-    
-    this.overlayedPopup.activateWithPersonalizedContent(popupContent, "About This Map")
+    `;
+
+    this.overlayedPopup.activateWithPersonalizedContent(
+      popupContent,
+      'About This Map'
+    );
   }
 
   private cancelEnrichPhase() {

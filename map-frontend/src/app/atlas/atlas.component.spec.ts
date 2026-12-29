@@ -8,9 +8,8 @@ describe('ATLASComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ATLASComponent ]
-    })
-    .compileComponents();
+      declarations: [ATLASComponent]
+    }).compileComponents();
   });
 
   beforeEach(() => {

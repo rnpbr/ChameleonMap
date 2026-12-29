@@ -1,13 +1,10 @@
-from django.core.management.base import BaseCommand, CommandError
 from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
 
 
 class Command(BaseCommand):
-    help = (
-        "Refuse to start when ENABLE_MULTITENANT does not match the existing "
-        "database layout."
-    )
+    help = "Refuse to start when ENABLE_MULTITENANT does not match the existing database layout."
 
     def handle(self, *args, **options):
         enable_mt = settings.ENABLE_MULTITENANT
@@ -36,22 +33,18 @@ class Command(BaseCommand):
                 public_tables = {row[0] for row in cursor.fetchall()}
         except Exception as exc:
             raise CommandError(
-                "Unable to inspect the database for tenancy mode. "
-                f"Is PostgreSQL ready? ({exc})"
+                f"Unable to inspect the database for tenancy mode. Is PostgreSQL ready? ({exc})"
             ) from exc
 
         if not public_tables:
             self.stdout.write(self.style.SUCCESS("Fresh database detected; tenancy mode OK."))
             return
 
-        tenant_schemas = sorted(schemas - {'public'})
-        has_client_tables = (
-            'clients_client' in public_tables
-            or 'clients_domain' in public_tables
-        )
+        tenant_schemas = sorted(schemas - {"public"})
+        has_client_tables = "clients_client" in public_tables or "clients_domain" in public_tables
         looks_multitenant = has_client_tables or bool(tenant_schemas)
         looks_single_tenant = (
-            any(table.startswith('administration_') for table in public_tables)
+            any(table.startswith("administration_") for table in public_tables)
             and not has_client_tables
             and not tenant_schemas
         )
@@ -59,9 +52,7 @@ class Command(BaseCommand):
         if looks_multitenant and not enable_mt:
             details = []
             if has_client_tables:
-                client_tables = sorted(
-                    table for table in public_tables if table.startswith('clients_')
-                )
+                client_tables = sorted(table for table in public_tables if table.startswith("clients_"))
                 details.append(f"client tables in public: {', '.join(client_tables)}")
             if tenant_schemas:
                 details.append(f"non-public schemas: {', '.join(tenant_schemas)}")

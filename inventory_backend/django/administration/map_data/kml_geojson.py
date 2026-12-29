@@ -14,7 +14,7 @@ def convert_kml_file_to_geojson(kml_file):
         return None
 
     try:
-        if hasattr(kml_file, 'path'):
+        if hasattr(kml_file, "path"):
             converted = kml_converter.convert(kml_file.path)
         else:
             converted = kml_converter.convert(kml_file)
@@ -28,12 +28,8 @@ def convert_kml_file_to_geojson(kml_file):
         return converted[0]
 
     return {
-        'type': 'FeatureCollection',
-        'features': [
-            feature
-            for collection in converted
-            for feature in collection.get('features', [])
-        ],
+        "type": "FeatureCollection",
+        "features": [feature for collection in converted for feature in collection.get("features", [])],
     }
 
 

@@ -14,7 +14,8 @@ export function runBatchedWork(
 ): BatchSchedulerHandle {
   let index = 0;
   let cancelled = false;
-  let scheduledId: ReturnType<typeof requestAnimationFrame> | number | null = null;
+  let scheduledId: ReturnType<typeof requestAnimationFrame> | number | null =
+    null;
 
   const runChunk = () => {
     if (cancelled) {
@@ -36,7 +37,9 @@ export function runBatchedWork(
 
   const scheduleNext = () => {
     if (typeof requestIdleCallback !== 'undefined') {
-      scheduledId = requestIdleCallback(() => runChunk(), { timeout: 50 }) as unknown as number;
+      scheduledId = requestIdleCallback(() => runChunk(), {
+        timeout: 50
+      }) as unknown as number;
     } else {
       scheduledId = requestAnimationFrame(runChunk);
     }
@@ -48,12 +51,15 @@ export function runBatchedWork(
     cancel: () => {
       cancelled = true;
       if (scheduledId !== null) {
-        if (typeof cancelIdleCallback !== 'undefined' && typeof requestIdleCallback !== 'undefined') {
+        if (
+          typeof cancelIdleCallback !== 'undefined' &&
+          typeof requestIdleCallback !== 'undefined'
+        ) {
           cancelIdleCallback(scheduledId as number);
         } else {
           cancelAnimationFrame(scheduledId as number);
         }
       }
-    },
+    }
   };
 }

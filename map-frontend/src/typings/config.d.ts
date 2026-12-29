@@ -1,7 +1,6 @@
 export {};
 
 declare global {
-
   export interface MenuGroup {
     readonly id: number;
     readonly name: string;
@@ -46,7 +45,7 @@ declare global {
     readonly longitude: number;
     readonly description: string;
     readonly active: boolean;
-    
+
     onMap: boolean;
     activeColors: Array<string>;
     locationMarker: any;
@@ -102,7 +101,7 @@ declare global {
     visibility: boolean;
     currentColor: string;
   }
-  
+
   export type MapMarkerType = Tag | KmlLayerDto | KmlShape | LinksGroup;
 
   export interface LanguageOption {
@@ -110,4 +109,3 @@ declare global {
     name: string;
   }
 }
-

@@ -15,7 +15,7 @@ import {
   styleUrls: ['./help-button.component.css']
 })
 export class HelpButtonComponent implements OnInit {
-  private _locations: Location[];  
+  private _locations: Location[];
   @Input()
   public get locations(): Location[] {
     return this._locations;
@@ -27,13 +27,13 @@ export class HelpButtonComponent implements OnInit {
   @Output() howToHelpClickEvent = new EventEmitter<number>();
   @ViewChild('helpButton', { static: true }) helpButton: ElementRef;
 
-  public text = "Como posso ajudar?"
+  public text = 'Como posso ajudar?';
   public get shouldShowButton(): boolean {
     return this.baseLocationId != undefined;
   }
-  private baseLocationId: number | undefined = undefined
+  private baseLocationId: number | undefined = undefined;
 
-  constructor(private renderer: Renderer2) { }
+  constructor(private renderer: Renderer2) {}
 
   ngOnInit() {
     this.adjustUIBasedOnWidth();
@@ -41,7 +41,7 @@ export class HelpButtonComponent implements OnInit {
 
   private adjustUIBasedOnWidth(): void {
     if (window.innerWidth < 500) {
-      this.text = "?";
+      this.text = '?';
       this.addClassToButton('wrapped');
     }
   }
@@ -51,15 +51,19 @@ export class HelpButtonComponent implements OnInit {
   }
 
   public sendHowToHelpId(): void {
-    if (this.baseLocationId)
-      this.howToHelpClickEvent.emit(this.baseLocationId);
+    if (this.baseLocationId) this.howToHelpClickEvent.emit(this.baseLocationId);
   }
 
   private getHowToHelpLocationId(): number | undefined {
     let id;
-    if (!this.locations)  { return undefined; }
-    this.locations.forEach(location => {
-      if (location.name === "Sobre este mapa" || location.name === "About this map") {
+    if (!this.locations) {
+      return undefined;
+    }
+    this.locations.forEach((location) => {
+      if (
+        location.name === 'Sobre este mapa' ||
+        location.name === 'About this map'
+      ) {
         id = location.id;
       }
     });

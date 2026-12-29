@@ -22,15 +22,15 @@ _LEADING_EMPTY_RUN_LIMIT = 10000
 
 def _cell_to_csv_str(val):
     if val is None:
-        return ''
+        return ""
     if isinstance(val, bool):
-        return 'True' if val else 'False'
+        return "True" if val else "False"
     if isinstance(val, (int, float)):
         return str(val)
     if isinstance(val, Decimal):
         return str(val)
     if isinstance(val, datetime):
-        return val.isoformat(sep=' ', timespec='seconds')
+        return val.isoformat(sep=" ", timespec="seconds")
     if isinstance(val, date):
         return val.isoformat()
     if isinstance(val, time):
@@ -77,15 +77,10 @@ def _sheet_to_csv_stringio(ws):
     seen_value = False
 
     for row in it:
-        cells = [
-            _cell_to_csv_str(row[i] if row is not None and i < len(row) else None)
-            for i in range(n)
-        ]
+        cells = [_cell_to_csv_str(row[i] if row is not None and i < len(row) else None) for i in range(n)]
         if _first_n_cells_empty(row, n):
             pending_empty.append(cells)
-            limit = (
-                _TRAILING_EMPTY_RUN_LIMIT if seen_value else _LEADING_EMPTY_RUN_LIMIT
-            )
+            limit = _TRAILING_EMPTY_RUN_LIMIT if seen_value else _LEADING_EMPTY_RUN_LIMIT
             if len(pending_empty) >= limit:
                 break
         else:
@@ -121,9 +116,7 @@ def expand_xlsx_upload(uploaded_file):
     try:
         names = wb.sheetnames
         if len(names) > 3:
-            return [], [
-                f"Workbook '{uploaded_file.name}' has {len(names)} worksheets; at most 3 are allowed."
-            ]
+            return [], [f"Workbook '{uploaded_file.name}' has {len(names)} worksheets; at most 3 are allowed."]
 
         seen_types = {}
         for sn in names:
@@ -145,9 +138,7 @@ def expand_xlsx_upload(uploaded_file):
             ws = wb[sn]
             buf = _sheet_to_csv_stringio(ws)
             if buf is None:
-                return [], [
-                    f"Worksheet '{sn}' in '{uploaded_file.name}' has no usable header row."
-                ]
+                return [], [f"Worksheet '{sn}' in '{uploaded_file.name}' has no usable header row."]
             out.append((f"{uploaded_file.name} — {sn}", buf))
 
         return out, []

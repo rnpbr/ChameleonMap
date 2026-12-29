@@ -5,7 +5,7 @@ from .cache import get_map_data
 
 
 class MapDataAPIView(APIView):
-    http_method_names = ['get']
+    http_method_names = ["get"]
 
     def get(self, request):
         return Response(get_map_data())

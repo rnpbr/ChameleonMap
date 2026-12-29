@@ -11,9 +11,8 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 
 import os
-
-from pathlib import Path
 from datetime import timedelta
+
 from django.utils.translation import gettext_lazy as _
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -23,67 +22,67 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # See https://docs.djangoproject.com/en/3.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('SECRET_KEY')
+SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = int(os.environ.get('DEBUG') or 0)
+DEBUG = int(os.environ.get("DEBUG") or 0)
 
-ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', default='').split(' ')
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", default="").split(" ")
 
-CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS', '').split()
+CSRF_TRUSTED_ORIGINS = os.environ.get("CSRF_TRUSTED_ORIGINS", "").split()
 CSRF_TRUSTED_ORIGINS = ["https://*.rnp.br"]
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
-ENABLE_MULTITENANT = os.environ.get('ENABLE_MULTITENANT', '').lower() == 'true'
+ENABLE_MULTITENANT = os.environ.get("ENABLE_MULTITENANT", "").lower() == "true"
 
-ROOT_URLCONF = 'inventory_backend.urls'
-TENANT_URLCONF = 'clients.urls'
+ROOT_URLCONF = "inventory_backend.urls"
+TENANT_URLCONF = "clients.urls"
 
 # Shared app groups — add new cross-mode apps here once.
 DJANGO_CONTRIB_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
 ]
 
 MAP_STACK_APPS = [
-    'colorfield',
-    'rest_framework',
-    'corsheaders',
-    'tinymce',
-    'inventory_backend.apps_overrides.AxesConfig',
+    "colorfield",
+    "rest_framework",
+    "corsheaders",
+    "tinymce",
+    "inventory_backend.apps_overrides.AxesConfig",
 ]
 
-UNFOLD_APP = 'unfold'
-SINGLE_TENANT_UNFOLD_APP = 'unfold.apps.BasicAppConfig'
-SINGLE_TENANT_ADMIN_APP = 'inventory_backend.apps_overrides.MapAdminConfig'
+UNFOLD_APP = "unfold"
+SINGLE_TENANT_UNFOLD_APP = "unfold.apps.BasicAppConfig"
+SINGLE_TENANT_ADMIN_APP = "inventory_backend.apps_overrides.MapAdminConfig"
 
-ADMINISTRATION_APP = 'administration.apps.AdministrationConfig'
+ADMINISTRATION_APP = "administration.apps.AdministrationConfig"
 
-CLIENTS_APP = 'clients'
+CLIENTS_APP = "clients"
 
-LANGUAGES_APP = 'languages'
+LANGUAGES_APP = "languages"
 
-TOOLS_APP = 'tools.apps.AdministrationTools'
+TOOLS_APP = "tools.apps.AdministrationTools"
 
-TENANT_PERMISSIONS_APP = 'inventory_backend.apps_overrides.TenantPermissionsConfig'
+TENANT_PERMISSIONS_APP = "inventory_backend.apps_overrides.TenantPermissionsConfig"
 
 SHARED_MIDDLEWARE = [
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.locale.LocaleMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'axes.middleware.AxesMiddleware',
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
 
 DATABASE_DEFAULT = {
-    "HOST": 'db',
+    "HOST": "db",
     "PORT": 5432,
     "NAME": os.environ.get("POSTGRES_DB", os.path.join(BASE_DIR, "db.sqlite3")),
     "USER": os.environ.get("POSTGRES_USER", "user"),
@@ -103,6 +102,7 @@ def _unique_apps(*app_groups):
 def _installed_apps(*app_groups, unfold_app=UNFOLD_APP):
     """unfold must be listed before django.contrib.admin."""
     return _unique_apps([unfold_app], *app_groups)
+
 
 UNFOLD = {
     "SITE_TITLE": _("ChameleonMap Portal"),
@@ -126,55 +126,53 @@ AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = timedelta(minutes=30)
 AXES_FAIL_RETRY_LIMIT = 5
 AXES_LOCKOUT_PARAMETERS = ["ip_address", ["username", "user_agent"]]
-AXES_CACHE = 'default'
+AXES_CACHE = "default"
 AXES_ENABLE_ADMIN = True
 CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'unique-snowflake',
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "unique-snowflake",
     }
 }
 
-CORS_ORIGIN_WHITELIST = (
-    os.environ.get('CORS_WHITELIST'),
-)
+CORS_ORIGIN_WHITELIST = (os.environ.get("CORS_WHITELIST"),)
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR + '/templates'],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.debug',
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
-                'django.template.context_processors.i18n',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR + "/templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "django.template.context_processors.i18n",
             ],
-            'libraries': {
-                'my_templatetag': 'administration.templatetags.importer_tags',
-            }
+            "libraries": {
+                "my_templatetag": "administration.templatetags.importer_tags",
+            },
         },
     },
 ]
 
-WSGI_APPLICATION = 'inventory_backend.wsgi.application'
+WSGI_APPLICATION = "inventory_backend.wsgi.application"
 
 if ENABLE_MULTITENANT:
     # Multitenancy specific settings
     TENANT_MODEL = "clients.Client"
     MULTITENANT_FRAMEWORK_APPS = [
-        'django_tenants',
+        "django_tenants",
         TENANT_PERMISSIONS_APP,
-        'tenant_users.tenants',
+        "tenant_users.tenants",
     ]
     TENANT_DOMAIN_MODEL = "clients.Domain"
     TENANT_USERS_DOMAIN = os.environ.get("DJANGO_BASE_DOMAIN", "localhost")
     AUTH_USER_MODEL = "clients.TenantUser"
 
     HAS_MULTI_TYPE_TENANTS = True
-    MULTI_TYPE_DATABASE_FIELD = 'tenancytype'
+    MULTI_TYPE_DATABASE_FIELD = "tenancytype"
 
     portal_apps = _installed_apps(
         MULTITENANT_FRAMEWORK_APPS,
@@ -196,63 +194,59 @@ if ENABLE_MULTITENANT:
                 UNFOLD_APP,
                 ADMINISTRATION_APP,
                 TOOLS_APP,
-                'django.contrib.auth',
-                'django.contrib.contenttypes',
+                "django.contrib.auth",
+                "django.contrib.contenttypes",
                 TENANT_PERMISSIONS_APP,
             ],
             "URLCONF": TENANT_URLCONF,
         },
     }
 
-    INSTALLED_APPS = _unique_apps(
-        *(tenant_type["APPS"] for tenant_type in TENANT_TYPES.values())
-    )
+    INSTALLED_APPS = _unique_apps(*(tenant_type["APPS"] for tenant_type in TENANT_TYPES.values()))
 
     MIDDLEWARE = [
-        'django_tenants.middleware.main.TenantMainMiddleware',
-        'django.middleware.security.SecurityMiddleware',
-        'corsheaders.middleware.CorsMiddleware',
+        "django_tenants.middleware.main.TenantMainMiddleware",
+        "django.middleware.security.SecurityMiddleware",
+        "corsheaders.middleware.CorsMiddleware",
         *SHARED_MIDDLEWARE,
     ]
 
     AUTHENTICATION_BACKENDS = [
-        'axes.backends.AxesStandaloneBackend',
-        'tenant_users.permissions.backend.UserBackend',
+        "axes.backends.AxesStandaloneBackend",
+        "tenant_users.permissions.backend.UserBackend",
     ]
 
     DATABASES = {
         "default": {
             **DATABASE_DEFAULT,
-            "ENGINE": 'django_tenants.postgresql_backend',
+            "ENGINE": "django_tenants.postgresql_backend",
         }
     }
 
-    DATABASE_ROUTERS = (
-        'django_tenants.routers.TenantSyncRouter',
-    )
+    DATABASE_ROUTERS = ("django_tenants.routers.TenantSyncRouter",)
 else:
     INSTALLED_APPS = _installed_apps(
-        [SINGLE_TENANT_ADMIN_APP if app == 'django.contrib.admin' else app for app in DJANGO_CONTRIB_APPS],
+        [SINGLE_TENANT_ADMIN_APP if app == "django.contrib.admin" else app for app in DJANGO_CONTRIB_APPS],
         MAP_STACK_APPS,
         [LANGUAGES_APP, ADMINISTRATION_APP, TOOLS_APP],
         unfold_app=SINGLE_TENANT_UNFOLD_APP,
     )
 
     MIDDLEWARE = [
-        'corsheaders.middleware.CorsMiddleware',
-        'django.middleware.security.SecurityMiddleware',
+        "corsheaders.middleware.CorsMiddleware",
+        "django.middleware.security.SecurityMiddleware",
         *SHARED_MIDDLEWARE,
     ]
 
     AUTHENTICATION_BACKENDS = [
-        'axes.backends.AxesStandaloneBackend',
-        'django.contrib.auth.backends.ModelBackend',
+        "axes.backends.AxesStandaloneBackend",
+        "django.contrib.auth.backends.ModelBackend",
     ]
 
     DATABASES = {
         "default": {
             **DATABASE_DEFAULT,
-            "ENGINE": 'django.db.backends.postgresql',
+            "ENGINE": "django.db.backends.postgresql",
         }
     }
 
@@ -261,16 +255,16 @@ else:
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
 
@@ -278,19 +272,19 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/3.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "en-us"
 
 LANGUAGES = [
-    ('en', _('English')),
-    ('pt-br', _('Portuguese')),
-    ('es', _('Spanish')),
+    ("en", _("English")),
+    ("pt-br", _("Portuguese")),
+    ("es", _("Spanish")),
 ]
 
 LOCALE_PATHS = [
-    os.path.join(BASE_DIR, 'locale'),
+    os.path.join(BASE_DIR, "locale"),
 ]
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = "UTC"
 
 USE_I18N = True
 
@@ -300,16 +294,16 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
-STATIC_URL = '/staticfiles/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATIC_URL = "/staticfiles/"
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_URL = "/media/"
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 TINYMCE_DEFAULT_CONFIG = {
     "theme": "silver",
@@ -326,21 +320,21 @@ TINYMCE_DEFAULT_CONFIG = {
 }
 
 # Email settings
-EMAIL_DUMMY = os.environ.get('EMAIL_DUMMY', 'False') == 'True'
+EMAIL_DUMMY = os.environ.get("EMAIL_DUMMY", "False") == "True"
 
 if False:
-    EMAIL_BACKEND = 'django.core.mail.backends.dummy.EmailBackend'
+    EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
 else:
-    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 
 
-EMAIL_HOST = os.environ.get('EMAIL_HOST')
-EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
-EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD')
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@chameleon-map.com.br')
+EMAIL_HOST = os.environ.get("EMAIL_HOST")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", 587))
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True") == "True"
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@chameleon-map.com.br")
 
-LOGIN_URL = '/admin'
-LOGIN_REDIRECT_URL = '/admin'
-LOGOUT_REDIRECT_URL = '/admin'
+LOGIN_URL = "/admin"
+LOGIN_REDIRECT_URL = "/admin"
+LOGOUT_REDIRECT_URL = "/admin"

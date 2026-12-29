@@ -1,4 +1,3 @@
-
 .hidden {
   visibility: hidden;
 }
@@ -14,7 +13,7 @@
   z-index: 7000;
 }
 
-#overlayed-popup {  
+#overlayed-popup {
   border-radius: 5px;
   position: absolute;
   top: 0;
@@ -30,7 +29,7 @@
 #overlayed-popup-frame {
   display: flex;
   justify-content: center;
-  align-items: center;     
+  align-items: center;
   flex-direction: column;
   padding: 20px;
   box-sizing: border-box;
@@ -56,15 +55,15 @@
   padding-right: 10px;
 }
 
-#opp-close-button:hover{
-  color: rgb(37, 36, 36) ;
+#opp-close-button:hover {
+  color: rgb(37, 36, 36);
 }
 
-#newtab-button:hover{
-  color: rgb(37, 36, 36) ;
+#newtab-button:hover {
+  color: rgb(37, 36, 36);
 }
 
-#opp-title{
+#opp-title {
   font-weight: bold;
   font-size: 23px;
   text-align: left;
@@ -85,10 +84,15 @@
 #overlayed-popup-container {
   visibility: hidden;
   opacity: 0;
-  transition: opacity 0.4s ease, visibility 0.4s ease;
+  transition:
+    opacity 0.4s ease,
+    visibility 0.4s ease;
   z-index: 1000;
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
 }
 
 #overlayed-popup-container.visible {

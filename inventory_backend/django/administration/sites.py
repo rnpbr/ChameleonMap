@@ -8,13 +8,13 @@ from django.urls import path
 from unfold.sites import UnfoldAdminSite
 
 from tools.translation_jobs import getTranslationJob, startTranslationJob
+
 from .language_codes import LanguageCode
 
 
 class MapAdminSite(UnfoldAdminSite):
-
     def get_translation_job_key(self):
-        return 'default'
+        return "default"
 
     def get_translation_job_context(self):
         return nullcontext

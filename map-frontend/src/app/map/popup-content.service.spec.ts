@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { LOCATION_POPUP_HEADER, PopupContentService } from './popup-content.service';
+import {
+  LOCATION_POPUP_HEADER,
+  PopupContentService
+} from './popup-content.service';
 
 describe('PopupContentService', () => {
   let service: PopupContentService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [PopupContentService],
+      providers: [PopupContentService]
     });
     service = TestBed.inject(PopupContentService);
   });
@@ -22,9 +25,9 @@ describe('PopupContentService', () => {
           tag_id: 5,
           name: 'Tag 5',
           description_html: '<p>Tag desc</p>',
-          has_overlay: false,
-        },
-      ],
+          has_overlay: false
+        }
+      ]
     });
 
     expect(html.startsWith(LOCATION_POPUP_HEADER)).toBeTrue();
