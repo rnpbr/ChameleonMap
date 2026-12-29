@@ -1,12 +1,15 @@
 {
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^5.49.0",
-    "@typescript-eslint/parser": "^5.49.0",
-    "eslint": "^8.32.0",
-    "prettier": "^2.8.3"
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^8.57.0",
+    "prettier": "^3.3.0",
+    "typescript": "~5.4.0"
   },
   "scripts": {
     "lint": "eslint ./map-frontend/src --ext .ts --fix",
-    "pformat": "prettier --config .prettierrc ./map-frontend/src/**/*.ts --write"
+    "lint:check": "eslint ./map-frontend/src --ext .ts",
+    "pformat": "prettier --config .prettierrc \"./map-frontend/src/**/*.{ts,html,css}\" --write",
+    "pformat:check": "prettier --config .prettierrc \"./map-frontend/src/**/*.{ts,html,css}\" --check"
   }
 }

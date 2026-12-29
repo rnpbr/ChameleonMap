@@ -1,20 +1,19 @@
+import re
+import unicodedata
 
-from django_tenants.models import TenantMixin, DomainMixin
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django_tenants.models import DomainMixin
 from tenant_users.tenants.models import TenantBase, UserProfile
-import re
-from django.core.validators import RegexValidator
-from django.core.exceptions import ValidationError
 
+# Regex for main label: letters, numbers, hyphen, accented, 2-26 characters, not only numbers, does not start/end with hyphen
+label_regex = r"^(?!-)[a-z0-9àáâãéêíóôõúüç-]{2,26}(?<!-)$"
 
- # Regex for main label: letters, numbers, hyphen, accented, 2-26 characters, not only numbers, does not start/end with hyphen
-label_regex = r'^(?!-)[a-z0-9àáâãéêíóôõúüç-]{2,26}(?<!-)$'
-import unicodedata
 
 def is_valid_label(label):
     # Normalize to NFC
-    label = unicodedata.normalize('NFC', label)
+    label = unicodedata.normalize("NFC", label)
     if not re.match(label_regex, label, flags=re.IGNORECASE):
         return False
     # Cannot be only numbers
@@ -22,29 +21,43 @@ def is_valid_label(label):
         return False
     return True
 
+
 class Client(TenantBase):
     slug = models.CharField(
-        _('Tenant Name'),
+        _("Tenant Name"),
         max_length=63,
-        help_text=_('The domain will be generated automatically: if the Tenant Name is "wrnp-2026", the domain will be "wrnp-2026.mapa.rnp.br".')
+        help_text=_(
+            'The domain will be generated automatically: if the Tenant Name is "wrnp-2026", the domain will be "wrnp-2026.mapa.rnp.br".'
+        ),
     )
     name = models.CharField(max_length=100, verbose_name=_("name"))
     created_on = models.DateField(auto_now_add=True, verbose_name=_("created on"))
-    tenancytype = models.CharField(max_length=100, verbose_name=_("tenancy type"), choices=[
-        ('public', _('Public')),
-        ('scoped', _('Scoped')),
-        ('root', _('Root')),
-    ], default='scoped')
+    tenancytype = models.CharField(
+        max_length=100,
+        verbose_name=_("tenancy type"),
+        choices=[
+            ("public", _("Public")),
+            ("scoped", _("Scoped")),
+            ("root", _("Root")),
+        ],
+        default="scoped",
+    )
 
     def clean(self):
         # Validate slug as main domain label
-        slug = getattr(self, 'slug', None)
+        slug = getattr(self, "slug", None)
         if slug:
-            slug = slug.split(':', 1)[0]
+            slug = slug.split(":", 1)[0]
             # If there is a subdomain, get only the main label
-            label = slug.split('.', 1)[0]
+            label = slug.split(".", 1)[0]
             if not is_valid_label(label):
-                raise ValidationError({'slug': _('Invalid domain name: it must have 2-26 characters, letters, numbers, hyphens or accented characters, not only numbers, and must not start or end with a hyphen.')})
+                raise ValidationError(
+                    {
+                        "slug": _(
+                            "Invalid domain name: it must have 2-26 characters, letters, numbers, hyphens or accented characters, not only numbers, and must not start or end with a hyphen."
+                        )
+                    }
+                )
             self.slug = slug
         super().clean()
 
@@ -67,19 +80,26 @@ class Domain(DomainMixin):
     def clean(self):
         # Remove port if present (e.g.: admin.localhost:8888 -> admin.localhost)
         domain = self.domain
-        if domain and ':' in domain:
-            domain = domain.split(':', 1)[0]
+        if domain and ":" in domain:
+            domain = domain.split(":", 1)[0]
         # Validate main label
         if domain:
-            label = domain.split('.', 1)[0]
+            label = domain.split(".", 1)[0]
             if not is_valid_label(label):
-                raise ValidationError({'domain': _('Invalid domain name: it must have 2-26 characters, letters, numbers, hyphens or accented characters, not only numbers, and must not start or end with a hyphen.')})
+                raise ValidationError(
+                    {
+                        "domain": _(
+                            "Invalid domain name: it must have 2-26 characters, letters, numbers, hyphens or accented characters, not only numbers, and must not start or end with a hyphen."
+                        )
+                    }
+                )
         self.domain = domain
         super().clean()
 
     class Meta:
         verbose_name = _("Domain")
         verbose_name_plural = _("Domains")
+
 
 class TenantUser(UserProfile):
     name = models.CharField(max_length=100, verbose_name=_("name"))

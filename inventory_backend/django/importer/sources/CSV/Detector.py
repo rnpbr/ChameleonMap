@@ -5,24 +5,23 @@ column-signature fallback.
 """
 
 import csv
-import io
 
-LOCATIONS_SIGNATURE = {'latitude', 'longitude'}
-TAGS_SIGNATURE = {'menu_name'}
-LINKS_SIGNATURE = {'location_1', 'location_2'}
+LOCATIONS_SIGNATURE = {"latitude", "longitude"}
+TAGS_SIGNATURE = {"menu_name"}
+LINKS_SIGNATURE = {"location_1", "location_2"}
 
-FILE_TYPE_LOCATIONS = 'locations'
-FILE_TYPE_TAGS = 'tags'
-FILE_TYPE_LINKS = 'links'
+FILE_TYPE_LOCATIONS = "locations"
+FILE_TYPE_TAGS = "tags"
+FILE_TYPE_LINKS = "links"
 
 
 def _detect_by_filename(name):
     lower = name.lower()
-    if 'location' in lower:
+    if "location" in lower:
         return FILE_TYPE_LOCATIONS
-    if 'tag' in lower:
+    if "tag" in lower:
         return FILE_TYPE_TAGS
-    if 'link' in lower:
+    if "link" in lower:
         return FILE_TYPE_LINKS
     return None
 
@@ -57,8 +56,8 @@ def detect(named_files):
             try:
                 raw = fileobj.read()
                 if isinstance(raw, bytes):
-                    raw = raw.decode('utf-8-sig')
-                first_line = raw.split('\n')[0]
+                    raw = raw.decode("utf-8-sig")
+                first_line = raw.split("\n")[0]
                 columns = next(csv.reader([first_line]))
                 file_type = _detect_by_columns(columns)
                 fileobj.seek(0)

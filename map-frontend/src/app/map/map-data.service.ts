@@ -48,7 +48,7 @@ export class MapDataService {
   private hydrate(bundle: MapDataBundle): MapDataStore {
     const menus = bundle.menus.map((menu) => ({
       ...menu,
-      expanded: bundle.menus.length < 3,
+      expanded: bundle.menus.length < 3
     }));
 
     const tags = bundle.tags.map((tag) => ({
@@ -58,7 +58,7 @@ export class MapDataService {
       dependenciesActive: true,
       visibility: true,
       child_tags: tag.child_tags ?? [],
-      parent_tags: tag.parent_tags ?? [],
+      parent_tags: tag.parent_tags ?? []
     }));
 
     const locations = bundle.locations.map((location) => {
@@ -69,7 +69,7 @@ export class MapDataService {
         activeColors: [],
         locationMarker: {},
         popupDto,
-        interactionsAttached: false,
+        interactionsAttached: false
       };
     });
 
@@ -77,23 +77,23 @@ export class MapDataService {
       ...group,
       visibility: true,
       onMap: false,
-      currentColor: group.links_color,
+      currentColor: group.links_color
     }));
 
     const kmlLayers = bundle.kml_layers.map((layer) => ({
       ...layer,
       visibility: true,
-      currentColor: layer.links_color,
+      currentColor: layer.links_color
     }));
 
     const links = bundle.links.map((link) => ({
       ...link,
       line: null,
-      interactionsAttached: false,
-    }));    
+      interactionsAttached: false
+    }));
 
     const settings = bundle.settings;
- 
+
     const store: MapDataStore = {
       bundle,
       menuGroups: bundle.menu_groups,
@@ -109,7 +109,7 @@ export class MapDataService {
       menusById: buildEntityIndex(menus),
       menuGroupsById: buildEntityIndex(bundle.menu_groups),
       linksGroupsById: buildEntityIndex(linksGroups),
-      languageOptionsList: bundle.language_options ?? [],
+      languageOptionsList: bundle.language_options ?? []
     };
 
     return store;

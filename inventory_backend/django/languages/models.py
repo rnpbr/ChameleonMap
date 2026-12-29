@@ -8,7 +8,7 @@ class LanguageOption(models.Model):
     name = models.CharField(max_length=StringConstraints.LANGUAGE_NAME_SIZE)
 
     class Meta:
-        db_table = 'language_option'
+        db_table = "language_option"
         verbose_name_plural = "Language Options"
 
     def __str__(self):

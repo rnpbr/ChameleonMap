@@ -47,7 +47,7 @@ export class ApiService {
   }
 
   getKml(url: string) {
-    return this.http.get(url, { responseType: 'text' })
+    return this.http.get(url, { responseType: 'text' });
   }
 
   getMapData() {
@@ -56,9 +56,9 @@ export class ApiService {
 
   getKmlShapes() {
     return this.http.get<KmlShape[]>('/kmlshape/');
-  }  
-  
-  getLanguageOptionsList(){
-    return this.http.get<{ languageOptions: string[] }>('/language-options/')
+  }
+
+  getLanguageOptionsList() {
+    return this.http.get<{ languageOptions: string[] }>('/language-options/');
   }
 }

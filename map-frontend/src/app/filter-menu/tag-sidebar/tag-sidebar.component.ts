@@ -1,13 +1,4 @@
-import {
-  Component,
-  OnInit,
-  Input,
-  Output,
-  EventEmitter,
-  AfterViewInit
-} from '@angular/core';
-import { MatOptgroup } from '@angular/material/core';
-import { EventEmitterService } from '../../event-emitter.service';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-tag-sidebar',

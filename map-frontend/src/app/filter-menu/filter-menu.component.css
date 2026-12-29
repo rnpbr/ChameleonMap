@@ -1,4 +1,4 @@
-mat-expansion-panel  {
+mat-expansion-panel {
   background-color: rgba(255, 255, 255, 0.8);
   margin-bottom: 4px;
   width: 300px;
@@ -7,16 +7,16 @@ mat-expansion-panel  {
 
 .mat-icon {
   font-size: 17px;
-  position:absolute;
-	right:10px;
+  position: absolute;
+  right: 10px;
 }
 
-.mat-side{
+.mat-side {
   font-size: 30px;
   position: relative !important;
   transition: all 0.5s;
   cursor: pointer;
-  
+
   font-size: 24px;
   display: flex;
   align-items: center;
@@ -25,15 +25,15 @@ mat-expansion-panel  {
 
 .noselect {
   -webkit-touch-callout: none; /* iOS Safari */
-    -webkit-user-select: none; /* Safari */
-     -khtml-user-select: none; /* Konqueror HTML */
-       -moz-user-select: none; /* Old versions of Firefox */
-        -ms-user-select: none; /* Internet Explorer/Edge */
-            user-select: none; /* Non-prefixed version, currently
+  -webkit-user-select: none; /* Safari */
+  -khtml-user-select: none; /* Konqueror HTML */
+  -moz-user-select: none; /* Old versions of Firefox */
+  -ms-user-select: none; /* Internet Explorer/Edge */
+  user-select: none; /* Non-prefixed version, currently
                                   supported by Chrome, Edge, Opera and Firefox */
 }
 
-.mat-side-rot{
+.mat-side-rot {
   transform: rotate(180deg) !important;
 }
 
@@ -46,15 +46,15 @@ mat-expansion-panel  {
   color: RoyalBlue;
 }
 
-.menu-name{
+.menu-name {
   width: 80%;
   line-break: anywhere;
 }
 
 .menu-header {
   background-color: rgba(214, 214, 214, 0.26);
-  width: 117%; 
-  margin-left: -25px; 
+  width: 117%;
+  margin-left: -25px;
   cursor: pointer;
   border-bottom: 0.5px solid rgba(214, 214, 214, 0.363);
   margin-bottom: -1px;
@@ -69,8 +69,8 @@ mat-expansion-panel  {
 }
 
 .selected-menu-header {
-  background: rgba(55, 60, 79, 0.35) !important; 
-  width: 117%; 
+  background: rgba(55, 60, 79, 0.35) !important;
+  width: 117%;
   margin-left: -25px;
 }
 
@@ -89,8 +89,8 @@ mat-expansion-panel  {
 }
 
 .tag-list {
-  margin-bottom: 0px; 
-  margin-top: 12px; 
+  margin-bottom: 0px;
+  margin-top: 12px;
   cursor: pointer;
 
   /* display flex */
@@ -109,7 +109,7 @@ mat-expansion-panel  {
   margin-right: 20px;
   letter-spacing: 0.3px;
   word-spacing: 2px;
-  color:rgb(0, 0, 0);
+  color: rgb(0, 0, 0);
 }
 
 .tag-name-button {
@@ -127,7 +127,7 @@ mat-expansion-panel  {
 }
 
 .tag-name-disabled {
-  color:gray;
+  color: gray;
 }
 
 .marker-item-icon {
@@ -136,7 +136,7 @@ mat-expansion-panel  {
   position: absolute;
 }
 .marker-item-icon:hover {
-  width:14px;
+  width: 14px;
 }
 
 /* Links group: a horizontal line */
@@ -183,13 +183,12 @@ mat-expansion-panel  {
   margin-top: 25%;
 }
 
-
 .eye {
   display: inline-flex;
   align-items: center;
 }
 
-.eye mat-icon{
+.eye mat-icon {
   width: 19px;
   height: 19px;
 }
@@ -214,12 +213,12 @@ mat-expansion-panel  {
     width: 280px;
   }
 
-  mat-expansion-panel  {
+  mat-expansion-panel {
     width: 285px;
   }
 }
 
-.has-tabs{
+.has-tabs {
   top: 82px;
   max-height: calc(100% - 107px);
   padding-bottom: 10px;
@@ -244,9 +243,9 @@ mat-expansion-panel  {
   background: rgb(119, 119, 118);
 }
 
-.menu-button-container{
+.menu-button-container {
   display: flex;
-  align-items: center; 
+  align-items: center;
   justify-content: center;
   /* justify-content: space-evenly; */
   /* height: 100%; */
@@ -266,7 +265,7 @@ mat-expansion-panel  {
   font-size: 15px;
 }
 
-#menu-button-close-all{
+#menu-button-close-all {
   font-size: 22px;
   vertical-align: middle;
 }
@@ -275,25 +274,24 @@ mat-expansion-panel  {
   color: RoyalBlue;
 }
 
-
-#menu-button-lock-all{
+#menu-button-lock-all {
   font-size: 22px;
   padding-left: 2px;
 }
 
-#menu-button-open-all{
+#menu-button-open-all {
   font-size: 22px;
   /* vertical-align: middle; */
 }
 
-#menu-button-expand{
+#menu-button-expand {
   display: flex;
   font-size: 40px;
   align-items: center;
   justify-content: center;
 }
 
-#menu-button-lock-all{
+#menu-button-lock-all {
   font-size: 22px;
   padding-left: 2px;
   vertical-align: middle;

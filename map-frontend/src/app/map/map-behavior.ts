@@ -66,7 +66,9 @@ export function isIndirectChild(
   }
 
   const tagMenuLevel = menusById.get(tag.parent_menu)?.hierarchy_level;
-  const childTagMenuLevel = menusById.get(childTag.parent_menu)?.hierarchy_level;
+  const childTagMenuLevel = menusById.get(
+    childTag.parent_menu
+  )?.hierarchy_level;
   if (tagMenuLevel !== undefined && childTagMenuLevel !== undefined) {
     return childTagMenuLevel > tagMenuLevel + 1;
   }
@@ -95,7 +97,7 @@ export function resolveInheritedLocations<T extends TagLike>(
       });
     } else {
       const clusterIds = [
-        ...new Set(child.parent_tags.map((relation) => relation.cluster_id)),
+        ...new Set(child.parent_tags.map((relation) => relation.cluster_id))
       ];
       const relatedMenus = child.parent_tags
         .map((relation) => tagsById.get(relation.parent_tag)?.parent_menu)
@@ -123,7 +125,9 @@ export function isAnyClusterActive<T extends TagLike>(
   childTag: T,
   tagsById: Map<number, T>
 ): boolean {
-  const clusterIds = [...new Set(childTag.parent_tags.map((relation) => relation.cluster_id))];
+  const clusterIds = [
+    ...new Set(childTag.parent_tags.map((relation) => relation.cluster_id))
+  ];
   let isAnyClusterActive = true;
 
   clusterIds.forEach((clusterId) => {
@@ -191,7 +195,9 @@ export function isLinksGroupInContext(
   );
   const isPinned = menusById.get(linksGroup.parent_menu)?.pinned === true;
 
-  return linksGroup.parent_menu === selectedMenuId || isSimultaneous || isPinned;
+  return (
+    linksGroup.parent_menu === selectedMenuId || isSimultaneous || isPinned
+  );
 }
 
 export function shouldShowTagForMenu(
@@ -212,7 +218,9 @@ export function shouldShowTagForMenu(
   );
 }
 
-export function buildEntityIndex<T extends { id: number }>(items: T[]): Map<number, T> {
+export function buildEntityIndex<T extends { id: number }>(
+  items: T[]
+): Map<number, T> {
   return new Map(items.map((item) => [item.id, item]));
 }
 
@@ -223,7 +231,9 @@ export function isTag(marker: MapMarkerType): marker is Tag {
 
 /** Returns true for a link group (has `links_color` but is neither a KML layer nor a KML shape). */
 export function isLinksGroup(marker: MapMarkerType): marker is LinksGroup {
-  return 'links_color' in marker && !('geojson' in marker) && !('kml_file' in marker);
+  return (
+    'links_color' in marker && !('geojson' in marker) && !('kml_file' in marker)
+  );
 }
 
 /** Returns true for a KML layer, the only marker type carrying GeoJSON. */

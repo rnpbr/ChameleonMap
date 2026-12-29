@@ -1,13 +1,16 @@
-from django.core.management.base import BaseCommand
-from clients.models import Client, Domain
-from django.contrib.auth import get_user_model
+from os import environ
+
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand
 from django_tenants.utils import (
     get_public_schema_name,
     get_tenant_domain_model,
     get_tenant_model,
 )
-from os import environ
+
+from clients.models import Client
+
 
 class Command(BaseCommand):
     help = "Creates tenant and admin user if they do not already exist."
@@ -17,28 +20,25 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING("Multitenancy is disabled; skipping setup_admin."))
             return
 
-        if Client.objects.filter(schema_name='public').exists():
+        if Client.objects.filter(schema_name="public").exists():
             self.stdout.write(self.style.WARNING("Tenant 'admin' already exists."))
             return
-        
-        superuser_email = environ.get('DJANGO_SUPERUSER_EMAIL')
-        superuser_username = environ.get('DJANGO_SUPERUSER_USERNAME')
-        superuser_password = environ.get('DJANGO_SUPERUSER_PASSWORD')
-        base_domain = environ.get('DJANGO_BASE_DOMAIN')
+
+        superuser_email = environ.get("DJANGO_SUPERUSER_EMAIL")
+        superuser_username = environ.get("DJANGO_SUPERUSER_USERNAME")
+        superuser_password = environ.get("DJANGO_SUPERUSER_PASSWORD")
+        base_domain = environ.get("DJANGO_BASE_DOMAIN")
 
         if not superuser_email or not superuser_username or not superuser_password or not base_domain:
             self.stdout.write(self.style.WARNING("Django environment variables missing"))
             return
-        
+
         UserModel = get_user_model()
         TenantModel = get_tenant_model()
         public_schema_name = get_public_schema_name()
-        
+
         profile = UserModel.objects.create(
-            email=superuser_email,
-            is_active=True,
-            password=superuser_password,
-            name=superuser_username
+            email=superuser_email, is_active=True, password=superuser_password, name=superuser_username
         )
 
         admin_tenant = TenantModel(
@@ -61,4 +61,3 @@ class Command(BaseCommand):
         profile.save(update_fields=["password"])
 
         self.stdout.write(self.style.SUCCESS("Tenant 'admin' created successfully!"))
-        

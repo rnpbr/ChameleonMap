@@ -13,7 +13,12 @@ describe('MenuChooserComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [MenuChooserComponent],
-      imports: [MatExpansionModule, MatIconModule, NoopAnimationsModule, TranslateTitlePipe]
+      imports: [
+        MatExpansionModule,
+        MatIconModule,
+        NoopAnimationsModule,
+        TranslateTitlePipe
+      ]
     }).compileComponents();
   });
 

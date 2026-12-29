@@ -17,11 +17,11 @@ function createLocation(overrides: Partial<Location> = {}): Location {
       title: 'Site A',
       description_html: 'Desc',
       has_overlay: false,
-      tags: [],
+      tags: []
     },
     interactionsAttached: false,
-    ...overrides,
-  };
+    ...overrides
+  } as Location;
 }
 
 function ensureLocationPopup(
@@ -29,7 +29,10 @@ function ensureLocationPopup(
   popupContent: PopupContentService
 ): string {
   if (!location.popup) {
-    location.popup = popupContent.buildLocationPopup(location.id, location.popupDto);
+    location.popup = popupContent.buildLocationPopup(
+      location.id,
+      location.popupDto
+    );
   }
   return location.popup;
 }
@@ -57,7 +60,7 @@ describe('lazy location popup attach', () => {
 
     expect(html).toContain('Site A');
     expect(location.popup).toBe(html);
-  },
+  });
 
   it('attachLocationInteractions is idempotent', () => {
     const location = createLocation();

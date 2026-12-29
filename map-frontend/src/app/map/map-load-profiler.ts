@@ -14,7 +14,8 @@ export class MapLoadProfiler {
   constructor() {
     this.enabled =
       !environment.production ||
-      (typeof localStorage !== 'undefined' && localStorage.getItem('mapProfile') === '1');
+      (typeof localStorage !== 'undefined' &&
+        localStorage.getItem('mapProfile') === '1');
   }
 
   isEnabled(): boolean {
@@ -89,7 +90,7 @@ export class MapLoadProfiler {
   private logSummary(kind: 'interactive' | 'full'): void {
     const rows = this.measures.map(({ label, durationMs }) => ({
       step: label,
-      ms: Math.round(durationMs),
+      ms: Math.round(durationMs)
     }));
     console.group(`[MapLoad] ${kind} summary`);
     console.table(rows);

@@ -1,9 +1,10 @@
 from django.urls import path
-from .views import index, netbox, replace, csv_upload
+
+from .views import csv_upload, index, netbox, replace
 
 urlpatterns = [
-    path('', index),
-    path('netbox/', netbox),
-    path('replace/', replace),
-    path('csv/', csv_upload),
+    path("", index),
+    path("netbox/", netbox),
+    path("replace/", replace),
+    path("csv/", csv_upload),
 ]

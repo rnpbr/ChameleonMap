@@ -1,3 +1,7 @@
-<div class="collapser" [ngClass]="{ 'has-tabs': hasTabs }" (click)="collapseToggle($event.target, $event)">
-    <mat-icon class="mat-side noselect">{{arrowIcon}}</mat-icon>
+<div
+  class="collapser"
+  [ngClass]="{ 'has-tabs': hasTabs }"
+  (click)="collapseToggle($event.target, $event)"
+>
+  <mat-icon class="mat-side noselect">{{ arrowIcon }}</mat-icon>
 </div>

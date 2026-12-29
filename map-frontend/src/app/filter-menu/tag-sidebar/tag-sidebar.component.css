@@ -5,21 +5,24 @@
 }
 
 .sidebar {
-    position: relative;
-    z-index: 400;
-    right: -320px;
-    width: 285px;
-    scrollbar-color: rgba(148, 143, 0, 0) rgba(255, 255, 255, 0);
-    background-color: rgba(255, 255, 255, 0.8);
-    float: right;
-    overflow-x: hidden;
-    transition: all 0.3s ease;
-    box-shadow: 0px 3px 1px -2px rgba(0, 0, 0, 0.2), 0px 2px 2px 0px rgba(0, 0, 0, 0.14), 0px 1px 5px 0px rgba(0, 0, 0, 0.12);
-    border-radius: 4px;    
-    padding: 15px 15px 15px 15px;
+  position: relative;
+  z-index: 400;
+  right: -320px;
+  width: 285px;
+  scrollbar-color: rgba(148, 143, 0, 0) rgba(255, 255, 255, 0);
+  background-color: rgba(255, 255, 255, 0.8);
+  float: right;
+  overflow-x: hidden;
+  transition: all 0.3s ease;
+  box-shadow:
+    0px 3px 1px -2px rgba(0, 0, 0, 0.2),
+    0px 2px 2px 0px rgba(0, 0, 0, 0.14),
+    0px 1px 5px 0px rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  padding: 15px 15px 15px 15px;
 }
 
-.outer{
+.outer {
   position: relative;
   z-index: 400;
   max-height: 100%;
@@ -40,13 +43,13 @@
   height: 0px;
 }
 
-.menu-button{
+.menu-button {
   position: relative;
   float: right;
   cursor: pointer;
 }
 
-.menu-button-style{
+.menu-button-style {
   font-size: 18px;
   color: #3d3d3d;
   text-align: center;
@@ -57,26 +60,31 @@
   color: RoyalBlue !important;
 }
 
-.tag-name{
+.tag-name {
   font-family: 'Open Sans', sans-serif;
   font-size: 18px;
 }
 
-.tag-description, .sidebar-content{
-  font: 12px/1.75 "Helvetica Neue", Arial, Helvetica, sans-serif !important;
+.tag-description,
+.sidebar-content {
+  font:
+    12px/1.75 'Helvetica Neue',
+    Arial,
+    Helvetica,
+    sans-serif !important;
   text-align: justify;
 }
 
-.locations-title{
+.locations-title {
   font-family: 'Open Sans', sans-serif;
-  font-size: 16px;  
+  font-size: 16px;
   margin-top: 10px;
   background: rgba(168, 177, 189, 0.45) none repeat scroll 0% 0%;
   padding: 5px 0 7px 5px;
   cursor: pointer;
 }
 
-.locations-button{
+.locations-button {
   position: relative;
   float: right;
   cursor: pointer;
@@ -89,15 +97,18 @@
   color: RoyalBlue !important;
 }
 
-.locations-turn{
+.locations-turn {
   transform: rotate(180deg) !important;
 }
 
-.locations-table{
+.locations-table {
   visibility: visible;
   opacity: 1;
   display: block;
-  transition: visibility 0s, opacity 0.5s, display 0.5s linear;
+  transition:
+    visibility 0s,
+    opacity 0.5s,
+    display 0.5s linear;
 }
 
 .hide {
@@ -107,32 +118,38 @@
   pointer-events: none;
 }
 
-
 table {
-  font: 12px/1.75 "Helvetica Neue", Arial, Helvetica, sans-serif;
+  font:
+    12px/1.75 'Helvetica Neue',
+    Arial,
+    Helvetica,
+    sans-serif;
   text-align: center;
   padding-bottom: 15px;
   padding-top: 10px;
 }
 
-td, th{
+td,
+th {
   border: 1px solid gray;
   padding: 4px;
 }
 
-td:hover {background-color: #ddd;}
+td:hover {
+  background-color: #ddd;
+}
 
 .noselect {
   transition: all 0.3s;
   -webkit-touch-callout: none; /* iOS Safari */
-    -webkit-user-select: none; /* Safari */
-     -khtml-user-select: none; /* Konqueror HTML */
-       -moz-user-select: none; /* Old versions of Firefox */
-        -ms-user-select: none; /* Internet Explorer/Edge */
-            user-select: none; /* Non-prefixed version, currently
+  -webkit-user-select: none; /* Safari */
+  -khtml-user-select: none; /* Konqueror HTML */
+  -moz-user-select: none; /* Old versions of Firefox */
+  -ms-user-select: none; /* Internet Explorer/Edge */
+  user-select: none; /* Non-prefixed version, currently
                                   supported by Chrome, Edge, Opera and Firefox */
 }
 
-.sidebar-content > table{
+.sidebar-content > table {
   border-collapse: collapse !important ;
 }
