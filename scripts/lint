@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# Usage: scripts/lint [--fix]   (without --fix nothing is changed)
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+fix=false
+[ "${1:-}" = "--fix" ] && fix=true
+status=0
+
+ruff() {
+  local mount=":ro" user=()
+  if $fix; then mount=""; user=(-u "$(id -u):$(id -g)"); fi
+  docker run --rm ${user[@]+"${user[@]}"} -v "$PWD/inventory_backend/django:/src$mount" -w /src --entrypoint ruff \
+    ghcr.io/astral-sh/ruff:0.17-alpine "$@" --no-cache .
+}
+
+npm_run() {
+  docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e NPM_CONFIG_UPDATE_NOTIFIER=false \
+    -v "$PWD:/repo" -w /repo node:20 npm run -s "$1"
+}
+
+num() { grep -oE "$1" <<<"$out" | grep -oE '[0-9]+' | head -1; }
+
+# Each parser reads $out and sets total/fixable
+parse_ruff_check()  { total=$(num 'Found [0-9]+ error'); fixable=$(num '[0-9]+ fixable'); }
+parse_ruff_format() { total=$(num '[0-9]+ files? would be reformatted'); fixable=$total; }
+parse_eslint()      {
+  local e w
+  total=$(num '[0-9]+ problems?')
+  e=$(num '[0-9]+ errors? and [0-9]+ warnings? potentially')
+  w=$(grep -oE 'and [0-9]+ warnings? potentially' <<<"$out" | grep -oE '[0-9]+')
+  fixable=$(( ${e:-0} + ${w:-0} ))
+}
+# Prettier skips its summary line on syntax errors, so count the listed files instead
+parse_prettier()    {
+  local unformatted errors line
+  unformatted=$(grep -E '^\[warn\] ' <<<"$out" | grep -vc 'Code style issues')
+  errors=$(grep -E '^\[error\] [^ ]+: [A-Za-z]*Error' <<<"$out")
+  total=$(( unformatted + $(grep -c . <<<"$errors") ))
+  fixable=$unformatted
+  while IFS= read -r line; do
+    [ -n "$line" ] && notes+=("prettier: ${line#\[error\] }")
+  done <<<"$errors"
+}
+
+# check <service> <tool> <parser> <command...>: shows the output live and records counts
+check() {
+  local service="$1" tool="$2" parser="$3" out code total fixable mark="✔"
+  shift 3
+  echo "==> $service $tool"
+  out=$("$@" 2>&1 | tee /dev/stderr; exit "${PIPESTATUS[0]}")
+  code=$?
+  "$parser"
+  total=${total:-0}; fixable=${fixable:-0}
+  if [ "$code" -ne 0 ]; then
+    mark="✖"
+    status=1
+    [ "$total" -eq 0 ] && notes+=("$tool: $(grep -m1 -E '\[error\]|[Ee]rror' <<<"$out")")
+  fi
+  rows+=("$mark|$service|$tool|$total|$fixable")
+}
+
+widths=(4 10 13 10 14)
+
+center() {
+  local text="$1" width="$2" len left right
+  len=${#text}
+  case "$text" in ✔|✖) len=1 ;; esac
+  left=$(( (width - len) / 2 ))
+  right=$(( width - len - left ))
+  printf '%*s%s%*s' "$left" '' "$text" "$right" ''
+}
+
+row() {
+  local IFS='|' cells i line="│"
+  read -ra cells <<<"$1"
+  for i in "${!widths[@]}"; do
+    line+="$(center "${cells[$i]}" "${widths[$i]}")│"
+  done
+  echo "$line"
+}
+
+border() {
+  local i line="$1"
+  for i in "${!widths[@]}"; do
+    line+="$(printf '─%.0s' $(seq "${widths[$i]}"))"
+    [ "$i" -lt $(( ${#widths[@]} - 1 )) ] && line+="$2"
+  done
+  echo "$line$3"
+}
+
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e NPM_CONFIG_UPDATE_NOTIFIER=false \
+  -v "$PWD:/repo" -w /repo node:20 npm install --no-audit --no-fund --silent || status=1
+
+if $fix; then
+  echo "==> applying fixes"
+  ruff check --fix
+  ruff format
+  npm_run lint
+  npm_run pformat
+  echo "==> checking what is left"
+fi
+
+rows=()
+notes=()
+check backend "ruff check" parse_ruff_check ruff check
+check backend "ruff format" parse_ruff_format ruff format --check
+check frontend eslint parse_eslint npm_run lint:check
+check frontend prettier parse_prettier npm_run pformat:check
+
+echo
+echo "==> Summary"
+border ┌ ┬ ┐
+row "|service|tool|problems|auto-fixable"
+border ├ ┼ ┤
+for r in "${rows[@]}"; do row "$r"; done
+border └ ┴ ┘
+for n in ${notes[@]+"${notes[@]}"}; do echo "  $n"; done
+echo "  (run scripts/lint --fix to apply the auto-fixable ones)"
+
+exit $status
