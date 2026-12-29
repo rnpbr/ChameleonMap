@@ -115,7 +115,7 @@ def generateMenus(netboxResponse, mapData, translator, menuIDCounter):
     menuIndex = 0
     for menuName in menus_list:
         queriedId, menuIDCounter = queryMenuIdByNameAndUpdateCounting(menuName, menuIDCounter)
-        group = Menu.objects.filter(pk=queriedId).values_list('group', flat=True).first()
+        group = Menu.objects.filter(pk=queriedId).values_list("group", flat=True).first()
 
         new_menu = MenusType(queriedId, menuName, group, menuIndex, True)
 
